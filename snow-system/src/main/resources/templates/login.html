@@ -1,41 +1,455 @@
 <!doctype html>
-<html>
+<html lang="zh-CN">
 <head>
     <meta charset="utf-8">
-    <title>登录</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Snow Admin 登录</title>
     <link rel="stylesheet" href="/plugins/layui/css/layui.css" media="all">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            color: #172033;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background:
+                    radial-gradient(circle at 10% 18%, rgba(72, 129, 255, .25), transparent 28%),
+                    radial-gradient(circle at 82% 12%, rgba(116, 86, 255, .22), transparent 30%),
+                    linear-gradient(135deg, #eef4ff 0%, #f8fbff 46%, #edf3ff 100%);
+            overflow-x: hidden;
+        }
+
+        body::before,
+        body::after {
+            position: fixed;
+            content: "";
+            width: 360px;
+            height: 360px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(45, 107, 255, .16), rgba(96, 165, 250, .04));
+            filter: blur(2px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::before {
+            left: -120px;
+            bottom: -110px;
+        }
+
+        body::after {
+            right: -140px;
+            top: 90px;
+            background: linear-gradient(135deg, rgba(124, 58, 237, .14), rgba(45, 212, 191, .06));
+        }
+
+        .login-page {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 40px 16px;
+        }
+
+        .login-shell {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 420px;
+            width: min(980px, 100%);
+            min-height: 560px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, .72);
+            border-radius: 28px;
+            background: rgba(255, 255, 255, .78);
+            box-shadow: 0 28px 80px rgba(31, 79, 160, .18);
+            backdrop-filter: blur(18px);
+        }
+
+        .brand-panel {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 46px;
+            color: #fff;
+            background:
+                    linear-gradient(145deg, rgba(36, 89, 255, .94), rgba(81, 63, 214, .92)),
+                    url("data:image/svg+xml,%3Csvg width='180' height='180' viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.18'%3E%3Cpath d='M0 45h180M0 90h180M0 135h180M45 0v180M90 0v180M135 0v180'/%3E%3Ccircle cx='90' cy='90' r='52'/%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        .brand-panel::after {
+            position: absolute;
+            right: -90px;
+            bottom: -110px;
+            width: 260px;
+            height: 260px;
+            content: "";
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .16);
+        }
+
+        .brand-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: .4px;
+        }
+
+        .brand-logo-mark {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, .18);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22);
+        }
+
+        .brand-logo-mark svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .brand-content {
+            position: relative;
+            z-index: 1;
+            max-width: 420px;
+        }
+
+        .brand-content h1 {
+            margin: 0 0 18px;
+            font-size: 40px;
+            font-weight: 800;
+            line-height: 1.18;
+            letter-spacing: -.8px;
+        }
+
+        .brand-content p {
+            margin: 0;
+            color: rgba(255, 255, 255, .82);
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .brand-tags {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 36px;
+        }
+
+        .brand-tags span {
+            padding: 8px 12px;
+            border: 1px solid rgba(255, 255, 255, .22);
+            border-radius: 999px;
+            color: rgba(255, 255, 255, .86);
+            background: rgba(255, 255, 255, .12);
+            font-size: 13px;
+        }
+
+        .login-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 46px 42px;
+            background: rgba(255, 255, 255, .9);
+        }
+
+        .login-title {
+            margin-bottom: 34px;
+        }
+
+        .login-title .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            color: #315bdc;
+            background: #eef4ff;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .login-title h2 {
+            margin: 0 0 10px;
+            color: #111827;
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: -.4px;
+        }
+
+        .login-title p {
+            margin: 0;
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .layui-form-item {
+            margin-bottom: 22px;
+            clear: both;
+        }
+
+        .layui-form-label {
+            float: none;
+            display: block;
+            width: auto;
+            margin-bottom: 9px;
+            padding: 0;
+            color: #334155;
+            font-weight: 600;
+            line-height: 1.4;
+            text-align: left;
+        }
+
+        .layui-input-inline {
+            float: none;
+            width: 100%;
+            margin-right: 0;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            top: 50%;
+            left: 15px;
+            display: flex;
+            width: 20px;
+            height: 20px;
+            color: #94a3b8;
+            transform: translateY(-50%);
+            pointer-events: none;
+        }
+
+        .input-icon svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .layui-input {
+            height: 48px;
+            padding: 0 16px 0 46px;
+            border: 1px solid #dbe4f0;
+            border-radius: 14px;
+            color: #0f172a;
+            background: #f8fbff;
+            font-size: 15px;
+            transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+        }
+
+        .layui-input:hover {
+            border-color: #b9c9e8;
+            background: #fff;
+        }
+
+        .layui-input:focus {
+            border-color: #4f7cff !important;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(79, 124, 255, .13);
+        }
+
+        .form-actions {
+            display: grid;
+            grid-template-columns: 1fr 116px;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .layui-btn {
+            height: 48px;
+            border: 0;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease, border-color .2s ease;
+        }
+
+        .layui-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .login-btn {
+            background: linear-gradient(135deg, #2f6bff, #6548ff);
+            box-shadow: 0 14px 26px rgba(65, 96, 255, .26);
+        }
+
+        .login-btn:hover,
+        .login-btn:focus {
+            color: #fff;
+            box-shadow: 0 18px 32px rgba(65, 96, 255, .34);
+        }
+
+        .layui-btn-primary {
+            border: 1px solid #dbe4f0;
+            color: #475569;
+            background: #fff;
+        }
+
+        .layui-btn-primary:hover,
+        .layui-btn-primary:focus {
+            border-color: #b9c9e8;
+            color: #315bdc;
+            background: #f8fbff;
+        }
+
+        .login-tip {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-top: 24px;
+            padding: 12px 14px;
+            border: 1px solid #e4ecf7;
+            border-radius: 14px;
+            color: #64748b;
+            background: #f8fbff;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .login-tip svg {
+            flex: 0 0 auto;
+            width: 18px;
+            height: 18px;
+            margin-top: 1px;
+            color: #4f7cff;
+        }
+
+        @media (max-width: 820px) {
+            .login-shell {
+                grid-template-columns: 1fr;
+                max-width: 440px;
+                min-height: auto;
+            }
+
+            .brand-panel {
+                display: none;
+            }
+
+            .login-card {
+                padding: 38px 26px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .login-page {
+                padding: 18px 12px;
+            }
+
+            .login-card {
+                padding: 32px 20px;
+            }
+
+            .login-title h2 {
+                font-size: 26px;
+            }
+
+            .form-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+            }
+        }
+    </style>
 </head>
 <body>
-<div style="width:100%;">
-    <div style="margin: 200px auto;width:500px;height:400px;border:1px #E0E0E0 solid;">
-        <fieldset class="layui-elem-field layui-field-title" style="margin-top: 20px;">
-            <legend>用户登录</legend>
-        </fieldset>
-        <div class="layui-form" style="margin:50px;"> <!-- 提示：如果你不想用form，你可以换成div等任何一个普通元素 -->
-            <div class="layui-form-item">
-                <label class="layui-form-label">用户名</label>
-                <div class="layui-input-inline">
-                    <input type="text" id="username" name="username" value="admin" lay-verify="required"
-                           autocomplete="off" class="layui-input">
+<main class="login-page">
+    <section class="login-shell" aria-label="系统登录">
+        <aside class="brand-panel" aria-hidden="true">
+            <div class="brand-logo">
+                <span class="brand-logo-mark">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 3L19.5 7.2V16.8L12 21L4.5 16.8V7.2L12 3Z" stroke="currentColor" stroke-width="1.8"/>
+                        <path d="M8.2 12.2L10.7 14.7L16 9.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+                <span>Snow Admin</span>
+            </div>
+            <div class="brand-content">
+                <h1>高效、安全的后台管理体验</h1>
+                <p>统一入口，快速访问系统资源。清爽的界面与稳定的交互，让日常管理更专注、更从容。</p>
+                <div class="brand-tags">
+                    <span>权限管理</span>
+                    <span>数据维护</span>
+                    <span>系统配置</span>
                 </div>
             </div>
-            <div class="layui-form-item">
-                <label class="layui-form-label">密码</label>
-                <div class="layui-input-inline">
-                    <input type="password" id="password" name="password" value="123456" lay-verify="required"
-                           autocomplete="off" class="layui-input">
+        </aside>
+
+        <div class="login-card">
+            <div class="login-title">
+                <span class="eyebrow">欢迎回来</span>
+                <h2>用户登录</h2>
+                <p>请输入账号密码进入 Snow Admin 管理系统。</p>
+            </div>
+
+            <div class="layui-form">
+                <div class="layui-form-item">
+                    <label class="layui-form-label" for="username">用户名</label>
+                    <div class="layui-input-inline input-wrap">
+                        <span class="input-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M20 21C20 17.7 16.4 15 12 15C7.6 15 4 17.7 4 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                                <path d="M12 12C14.4853 12 16.5 9.98528 16.5 7.5C16.5 5.01472 14.4853 3 12 3C9.51472 3 7.5 5.01472 7.5 7.5C7.5 9.98528 9.51472 12 12 12Z" stroke="currentColor" stroke-width="1.8"/>
+                            </svg>
+                        </span>
+                        <input type="text" id="username" name="username" value="admin" lay-verify="required"
+                               autocomplete="username" class="layui-input" placeholder="请输入用户名">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label" for="password">密码</label>
+                    <div class="layui-input-inline input-wrap">
+                        <span class="input-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M7 10V8C7 5.23858 9.23858 3 12 3C14.7614 3 17 5.23858 17 8V10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                                <path d="M6.5 10H17.5C18.6046 10 19.5 10.8954 19.5 12V19C19.5 20.1046 18.6046 21 17.5 21H6.5C5.39543 21 4.5 20.1046 4.5 19V12C4.5 10.8954 5.39543 10 6.5 10Z" stroke="currentColor" stroke-width="1.8"/>
+                                <path d="M12 15V17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                            </svg>
+                        </span>
+                        <input type="password" id="password" name="password" value="123456" lay-verify="required"
+                               autocomplete="current-password" class="layui-input" placeholder="请输入密码">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="form-actions">
+                        <button class="layui-btn login-btn" lay-submit lay-filter="*" id="login_button">登录</button>
+                        <button type="reset" class="layui-btn layui-btn-primary">重置</button>
+                    </div>
                 </div>
             </div>
-            <div class="layui-form-item">
-                <div class="layui-input-block">
-                    <button class="layui-btn" lay-submit lay-filter="*" id="login_button">登录</button>
-                    <button type="reset" class="layui-btn layui-btn-primary">重置</button>
-                </div>
+
+            <div class="login-tip">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-width="1.8"/>
+                    <path d="M12 10.5V16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M12 7.5H12.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                </svg>
+                <span>按 Enter 键可快速登录；如忘记密码，请联系系统管理员重置。</span>
             </div>
-            <!-- 更多表单结构排版请移步文档左侧【页面元素-表单】一项阅览 -->
         </div>
-    </div>
-</div>
+    </section>
+</main>
 </body>
 <script src="/plugins/jquery/jquery.min.js?v=1.12.4"></script>
 <script src="/plugins/layui/layui.js"></script>
@@ -71,10 +485,4 @@
     }
 
 </script>
-<style>
-    .layui-form-item {
-    margin-bottom: 30px;
-    clear: both;
-    *zoom: 1;
-}
-</style>
+</html>
