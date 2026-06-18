@@ -2,110 +2,553 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <!-- <meta name="viewport"
-           content="width=device-width, role-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">-->
-    <title>layui在线调试</title>
-    <!--<link rel="stylesheet" href="//res.layui.com/layui/dist/css/layui.css?t=1542630986927" media="all">-->
+    <title>角色管理</title>
     <link rel="stylesheet" href="/plugins/layui/css/layui.css" media="all">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Mono&display=swap" rel="stylesheet">
     <script src="/plugins/layui/layui.js"></script>
     <script src="/plugins/jquery/jquery.min.js?v=1.12.4"></script>
     <script src="/common/js/my-jquery.js?v=1.12.4"></script>
-
     <script src="/common/js/common.js?v=1.12.4"></script>
-
     <script src="/common/js/page.js?v=1.12.4"></script>
     <style>
-        body {
-            margin: 10px;
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
 
-        .demo-carousel {
-            height: 200px;
-            line-height: 200px;
-            text-align: center;
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f8fafc !important;
+            min-height: calc(100vh - 60px);
+            padding: 24px;
+        }
+
+        .page-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page-header {
+            margin-bottom: 28px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-title svg {
+            width: 32px;
+            height: 32px;
+            -webkit-text-fill-color: initial;
+        }
+
+        .page-subtitle {
+            color: #6b7280;
+            font-size: 14px;
+            margin-top: 6px;
+            padding-left: 44px;
+        }
+
+        .search-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            animation: fadeInUp 0.6s ease-out 0.1s both;
+        }
+
+        .search-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            align-items: flex-end;
+            justify-content: flex-end;
+        }
+
+        .search-form .form-item:first-child {
+            margin-right: auto;
+        }
+
+        .form-item {
+            flex: 0 0 calc(33.33% - 16px);
+            min-width: 200px;
+            max-width: 320px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .layui-input {
+            height: 44px !important;
+            border: 2px solid #e5e7eb !important;
+            border-radius: 10px !important;
+            font-size: 14px !important;
+            padding: 0 14px !important;
+            transition: all 0.3s ease !important;
+        }
+
+        .layui-input:focus {
+            border-color: #667eea !important;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1) !important;
+        }
+
+        .layui-input::placeholder {
+            color: #9ca3af;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            height: 44px;
+            padding: 0 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 14px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-outline {
+            background: white;
+            color: #6b7280;
+            border: 2px solid #e5e7eb;
+        }
+
+        .btn-outline:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .table-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+            animation: fadeInUp 0.6s ease-out 0.2s both;
+        }
+
+        .layui-table-view {
+            border: none !important;
+        }
+
+        .layui-table-box {
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .layui-table th {
+            background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%) !important;
+            color: #374151 !important;
+            font-weight: 600 !important;
+            font-size: 13px !important;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 14px 16px !important;
+            border-bottom: 2px solid #e5e7eb !important;
+        }
+
+        .layui-table td {
+            padding: 16px !important;
+            font-size: 14px;
+            color: #4b5563;
+            border-bottom: 1px solid #f3f4f6 !important;
+            transition: all 0.2s ease;
+        }
+
+        .layui-table tr:hover td {
+            background: #f9fafb !important;
+        }
+
+        .layui-table tr:last-child td {
+            border-bottom: none !important;
+        }
+
+        .layui-table-checkbox + .layui-table-cell {
+            padding: 0 !important;
+        }
+
+        .layui-form-checkbox[lay-skin=primary] {
+            padding-left: 24px;
+        }
+
+        .layui-form-checkbox[lay-skin=primary]::before {
+            left: 0;
+        }
+
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            text-decoration: none;
+        }
+
+        .action-btn svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .action-btn-edit {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+        }
+
+        .action-btn-edit:hover {
+            background: rgba(102, 126, 234, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .action-btn-delete {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        .action-btn-delete:hover {
+            background: rgba(239, 68, 68, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .action-btn-config {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+
+        .action-btn-config:hover {
+            background: rgba(16, 185, 129, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .toolbar-btn {
+            height: 36px;
+            padding: 0 16px;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 13px;
+            background: white;
+            color: #4b5563;
+            border: 1px solid #e5e7eb;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .toolbar-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+            transform: translateY(-1px);
+        }
+
+        .toolbar-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .layui-laypage {
+            padding: 16px !important;
+        }
+
+        .layui-laypage a,
+        .layui-laypage span {
+            border-radius: 8px !important;
+            margin: 0 4px !important;
+        }
+
+        .layui-laypage .layui-laypage-curr .layui-laypage-em {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            border-radius: 8px !important;
+        }
+
+        .layui-laypage-curr layui-laypage-em {
+            border-radius: 8px !important;
+        }
+
+        .layui-laypage-em {
+            border-radius: 8px !important;
+        }
+
+        .layui-table-page {
+            border-top: 1px solid #f3f4f6;
+            padding: 16px 20px;
+        }
+
+        .layui-table-sort {
+            color: #9ca3af;
+        }
+
+        .layui-table-sort:hover {
+            color: #667eea;
+        }
+
+        .layui-table-sort[lay-sort=asc],
+        .layui-table-sort[lay-sort=desc] {
+            color: #667eea;
+        }
+
+        .cell-code {
+            font-family: 'Space Mono', monospace;
+            font-size: 13px;
+            background: #f3f4f6;
+            padding: 4px 10px;
+            border-radius: 6px;
+            color: #4b5563;
+        }
+
+        .cell-name {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .footer-branding {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 16px;
+            }
+
+            .search-form {
+                flex-direction: column;
+            }
+
+            .form-item {
+                width: 100%;
+            }
+
+            .btn-group {
+                width: 100%;
+            }
+
+            .btn {
+                flex: 1;
+                justify-content: center;
+            }
+
+            .action-btn {
+                padding: 6px 10px;
+                font-size: 12px;
+            }
         }
     </style>
 </head>
 <body>
-<form class="layui-form" action="" id="searchForm">
-    <div class="layui-row">
-        <div class="layui-inline">
-            <div class="layui-input-inline">
-                <input type="tel" name="code" autocomplete="off" class="layui-input" placeholder="编号">
-            </div>
-        </div>
-        <div class="layui-inline">
-            <div class="layui-input-inline">
-                <input type="tel" name="name" autocomplete="off" class="layui-input" placeholder="名称">
-            </div>
-        </div>
-        <div class="layui-inline">
-            <button class="layui-btn layui-btn-normal" type="button" id="searchButton">搜索</button>
-        </div>
+<div class="page-container">
+    <div class="page-header">
+        <h1 class="page-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            角色管理
+        </h1>
+        <p class="page-subtitle">管理系统用户角色，配置权限与访问控制</p>
     </div>
-</form>
-<table class="layui-hide" id="table-list" lay-filter="table-bar"></table>
-<!-- 头部工具栏模板： -->
+
+    <div class="search-card">
+        <form class="search-form" id="searchForm">
+            <div class="form-item">
+                <label class="form-label">角色编号</label>
+                <input type="text" name="code" autocomplete="off" class="layui-input" placeholder="请输入角色编号">
+            </div>
+            <div class="form-item">
+                <label class="form-label">角色名称</label>
+                <input type="text" name="name" autocomplete="off" class="layui-input" placeholder="请输入角色名称">
+            </div>
+            <div class="btn-group">
+                <button type="button" class="btn btn-primary" id="searchButton">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                    搜索
+                </button>
+                <button type="button" class="btn btn-outline" id="resetButton">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                        <path d="M3 3v5h5"></path>
+                    </svg>
+                    重置
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-card">
+        <table class="layui-hide" id="table-list" lay-filter="table-bar"></table>
+    </div>
+</div>
+
+<!-- 头部工具栏模板 -->
 <script type="text/html" id="head-toolbar">
-    <div class="layui-btn-container">
-        <button class="layui-btn layui-btn-sm" lay-event="add">添加</button>
-        <button class="layui-btn layui-btn-sm" lay-event="delete">删除</button>
-        <button class="layui-btn layui-btn-sm" lay-event="edit">编辑</button>
+    <div class="btn-group">
+        <button class="toolbar-btn" lay-event="add">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14"></path>
+                <path d="M5 12h14"></path>
+            </svg>
+            添加角色
+        </button>
+        <button class="toolbar-btn" lay-event="delete">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18"></path>
+                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+            </svg>
+            批量删除
+        </button>
     </div>
-</script>=
-<!-- 行工具栏模板 table 中操作按钮-->
-<script type="text/html" id="oper-col">
-    <a class="layui-btn layui-btn-xs" lay-event="edit">编辑</a>
-    <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del">删除</a>
-    <a class="layui-btn layui-btn-primary layui-btn-xs" lay-event="roleMenu">角色菜单管理</a>
 </script>
 
-<blockquote class="layui-elem-quote layui-quote-nm layui-hide" id="footer">layui {{ layui.v }} 提供强力驱动</blockquote>
-
+<!-- 行工具栏模板 -->
+<script type="text/html" id="oper-col">
+    <div style="display: flex; gap: 8px; align-items: center;">
+        <a class="action-btn action-btn-edit" lay-event="edit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
+            编辑
+        </a>
+        <a class="action-btn action-btn-delete" lay-event="del">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18"></path>
+                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                <line x1="10" y1="11" x2="10" y2="17"></line>
+                <line x1="14" y1="11" x2="14" y2="17"></line>
+            </svg>
+            删除
+        </a>
+        <a class="action-btn action-btn-config" lay-event="roleMenu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            权限配置
+        </a>
+    </div>
+</script>
 
 <script>
     layui.use(['laydate', 'layer', 'table', 'carousel', 'upload', 'form'], function () {
-        var laydate = layui.laydate //日期
-            , table = layui.table //表格
-            , form = layui.form;//表单
+        var laydate = layui.laydate;
+        var table = layui.table;
+        var form = layui.form;
         var roletTable = null;
+
+        // 重置按钮事件
+        $('#resetButton').on('click', function() {
+            $('#searchForm')[0].reset();
+            if (roletTable) {
+                roletTable.reload({
+                    where: {},
+                    page: {curr: 1}
+                });
+            }
+        });
 
         //执行一个 table 实例
         roletTable = table.render({
             elem: '#table-list'
-            , height: 720
-            , url: '/role/list.json' //数据接口
-            //, where: $("#form").serializeJson() //参数
-            , response: {statusCode: 200}//200为成功状态码
-            , parseData: function (res) { //res 即为原始返回的数据
+            , height: 680
+            , url: '/role/list.json'
+            , response: {statusCode: 200}
+            , parseData: function (res) {
                 return {
-                    "code": res.code, //解析接口状态
-                    "msg": res.msg, //解析提示文本
-                    "count": res.data.total, //解析数据长度
-                    "data": res.data.records //解析数据列表
+                    "code": res.code,
+                    "msg": res.msg,
+                    "count": res.data.total,
+                    "data": res.data.records
                 };
             }
             , request: {
-                pageName: 'current' //页码的参数名称，默认：page
-                , limitName: 'size' //每页数据量的参数名，默认：limit
+                pageName: 'current'
+                , limitName: 'size'
             }
-            , title: '用户表'
-            , page: true //开启分页
-            , toolbar: '#head-toolbar' //开启工具栏，此处显示默认图标，可以自定义模板，详见文档
+            , title: '角色表'
+            , page: true
+            , toolbar: '#head-toolbar'
             , limit: 10
-            , cols: [[ //表头
-                {type: 'checkbox', fixed: 'left'}
-                , {field: 'code', title: '编号', width: 120}
-                , {field: 'name', title: '名称', width: 120, sort: true, totalRow: true}
-                , {templet: '#oper-col', title: '操作'}
+            , limits: [10, 20, 30, 50]
+            , cols: [[
+                {type: 'checkbox', fixed: 'left', width: 60}
+                , {field: 'code', title: '角色编号', width: 160, templet: function(d) {return '<span class="cell-code">' + d.code + '</span>'}}
+                , {field: 'name', title: '角色名称', width: 200, templet: function(d) {return '<span class="cell-name">' + d.name + '</span>'}}
+                , {templet: '#oper-col', title: '操作', minWidth: 280, fixed: 'right'}
             ]]
         });
+
         //初始化搜索
         Page.initSearchForm($("#searchButton"), $("#searchForm"), roletTable, form);
+
         //监听头工具栏事件
-        table.on('toolbar(table-bar)', function (obj) { ///注：toolbar 是工具条事件名，table-bar 是 table 原始容器的属性 lay-filter="对应的值"
-            var checkStatus = table.checkStatus(obj.config.id)
-                , data = checkStatus.data; //获取选中的数据
+        table.on('toolbar(table-bar)', function (obj) {
+            var checkStatus = table.checkStatus(obj.config.id);
+            var data = checkStatus.data;
             switch (obj.event) {
                 case 'add':
                     var url = "/role/add.html";
@@ -118,7 +561,7 @@
                         layer.msg('只能同时编辑一个');
                     } else {
                         var url = "/role/edit.html?id=" + data[0].id;
-                        Common.topOpenDlg(url, "角色管管理>新增", '25%', '42%');
+                        Common.topOpenDlg(url, "角色管理>编辑", '25%', '44%');
                     }
                     break;
                 case 'delete':
@@ -130,21 +573,22 @@
                     break;
             }
         });
+
         //监听行工具事件
-        table.on('tool(table-bar)', function (obj) { //注：tool 是工具条事件名，table-bar 是 table 原始容器的属性 lay-filter="对应的值"
-            var data = obj.data //获得当前行数据
-                , layEvent = obj.event; //获得 lay-event 对应的值
+        table.on('tool(table-bar)', function (obj) {
+            var data = obj.data;
+            var layEvent = obj.event;
             if (layEvent === 'add') {
                 var url = "/role/add.html?parentId=" + data.id;
-                Common.topOpenDlg(url, "角色管管理>新增", '27%', '52%');
+                Common.topOpenDlg(url, "角色管理>新增", '27%', '52%');
             } else if (layEvent === 'edit') {
                 var url = "/role/edit.html?id=" + data.id;
-                Common.topOpenDlg(url, "角色管管理>编辑", '25%', '44%');
+                Common.topOpenDlg(url, "角色管理>编辑", '25%', '44%');
             } else if (layEvent === 'del') {
                 Common.deleteData("/role/delete.json", {id: data.id}, '/role/index.html');
-            }else if (layEvent === 'roleMenu') {
+            } else if (layEvent === 'roleMenu') {
                 var url = "/roleMenu/roleMenu.html?roleId=" + data.id;
-                Common.topOpenDlg(url, "角色管理>角色菜单管理", '400px', '400px');
+                Common.topOpenDlg(url, "角色管理>权限配置", '400px', '400px');
             }
         });
     });
