@@ -141,8 +141,8 @@
         }
 
         .form-item {
-            flex: 1;
-            min-width: 150px;
+            width: 200px;
+            flex: none;
         }
 
         .layui-input {
@@ -380,6 +380,138 @@
                 flex-wrap: wrap;
             }
         }
+
+        @media (max-width: 768px) {
+            .page-container {
+                padding: 12px;
+            }
+
+            .page-header {
+                margin-bottom: 16px;
+            }
+
+            .page-title {
+                font-size: 22px;
+                gap: 8px;
+            }
+
+            .page-title svg {
+                width: 26px;
+                height: 26px;
+            }
+
+            .page-subtitle {
+                font-size: 12px;
+                padding-left: 34px;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .sidebar.show {
+                display: block;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 280px;
+                height: 100vh;
+                z-index: 1000;
+                border-radius: 0;
+                box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+                max-height: none;
+            }
+
+            .sidebar-overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.4);
+                z-index: 999;
+            }
+
+            .sidebar-overlay.show {
+                display: block;
+            }
+
+            .sidebar-toggle {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 8px 14px;
+                border-radius: 8px;
+                background: white;
+                border: 1px solid #e5e7eb;
+                color: #374151;
+                font-size: 13px;
+                font-weight: 500;
+                cursor: pointer;
+                margin-bottom: 12px;
+                transition: all 0.2s ease;
+            }
+
+            .sidebar-toggle:hover {
+                border-color: #667eea;
+                color: #667eea;
+            }
+
+            .sidebar-toggle svg {
+                width: 16px;
+                height: 16px;
+            }
+
+            .search-card {
+                padding: 14px;
+            }
+
+            .search-form {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .form-item {
+                width: 100%;
+            }
+
+            .search-form .form-item:first-child {
+                margin-right: 0;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .table-card {
+                border-radius: 12px;
+                overflow-x: auto;
+            }
+
+            .toolbar-btn {
+                padding: 0 10px;
+                font-size: 12px;
+                margin-right: 4px;
+                margin-bottom: 4px;
+            }
+
+            .action-btn {
+                padding: 4px 8px;
+                font-size: 11px;
+                margin-right: 4px;
+                margin-bottom: 4px;
+            }
+        }
+
+        .sidebar-toggle {
+            display: none;
+        }
+
+        .sidebar-overlay {
+            display: none;
+        }
     </style>
 </head>
 <body>
@@ -398,7 +530,16 @@
     </div>
 
     <div class="main-content">
-        <div class="sidebar">
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        <button class="sidebar-toggle" id="sidebarToggle" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m9 12 2 2 4-4"></path>
+                <path d="M12 20V10"></path>
+                <path d="M21 12a9 9 0 1 0-9-9 9.75 9.75 0 0 0 6.74 2.74L21 8"></path>
+            </svg>
+            部门结构
+        </button>
+        <div class="sidebar" id="sidebar">
             <div class="sidebar-header">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="m9 12 2 2 4-4"></path>
@@ -492,6 +633,24 @@
 </script>
 
 <script>
+    (function() {
+        var toggle = document.getElementById('sidebarToggle');
+        var sidebar = document.getElementById('sidebar');
+        var overlay = document.getElementById('sidebarOverlay');
+        if (toggle) {
+            toggle.addEventListener('click', function() {
+                sidebar.classList.toggle('show');
+                overlay.classList.toggle('show');
+            });
+        }
+        if (overlay) {
+            overlay.addEventListener('click', function() {
+                sidebar.classList.remove('show');
+                overlay.classList.remove('show');
+            });
+        }
+    })();
+
     layui.use(['laydate', 'layer', 'table', 'carousel', 'upload', 'form', 'tree'], function () {
         var laydate = layui.laydate
             , table = layui.table
