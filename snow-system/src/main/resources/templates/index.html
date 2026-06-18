@@ -231,9 +231,13 @@
             top: 0 !important;
             overflow: hidden !important;
             float: none !important;
-            display: block !important;
+            display: none !important;
             min-width: 212px !important;
             max-width: 212px !important;
+        }
+
+        .layui-side .layui-nav-tree .layui-nav-itemed > .layui-nav-child {
+            display: block !important;
         }
 
         .layui-side .layui-nav-tree .layui-nav-child dd {
@@ -565,7 +569,7 @@
             
             <ul class="layui-nav layui-nav-tree" lay-filter="test">
                 <#list menuList as menu>
-                <li class="layui-nav-item layui-nav-itemed animate-slideIn">
+                <li class="layui-nav-item animate-slideIn">
                     <a href="javascript:;">
                         <i class="layui-icon layui-icon-list"></i>
                         <span>${menu.name}</span>
