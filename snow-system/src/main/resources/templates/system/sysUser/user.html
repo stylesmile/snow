@@ -579,54 +579,28 @@
 </div>
 
 <script type="text/html" id="head-toolbar">
-    <div style="padding: 16px;">
+    <div style="padding: 4px;">
         <button class="toolbar-btn" lay-event="add">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 5v14"></path>
-                <path d="M5 12h14"></path>
-            </svg>
-            添加用户
+            添加
         </button>
         <button class="toolbar-btn" lay-event="edit">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-            </svg>
             编辑
         </button>
         <button class="toolbar-btn" lay-event="delete">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 6h18"></path>
-                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
-                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
-            </svg>
             删除
         </button>
     </div>
 </script>
 
 <script type="text/html" id="oper-col">
-    <div style="display: flex; gap: 6px; align-items: center;">
+    <div style="display: flex; gap: 2px; align-items: center;">
         <a class="action-btn action-btn-edit" lay-event="edit">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-            </svg>
             编辑
         </a>
         <a class="action-btn action-btn-delete" lay-event="del">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 6h18"></path>
-                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
-                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
-            </svg>
             删除
         </a>
         <a class="action-btn action-btn-config" lay-event="userRole">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="3"></circle>
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-            </svg>
             角色管理
         </a>
     </div>
@@ -684,12 +658,12 @@
             , limit: 10
             , cols: [[
                 {type: 'checkbox', fixed: 'left', width: 60}
-                , {field: 'id', title: 'ID', width: 100, sort: true, fixed: 'left'}
-                , {field: 'username', title: '用户名', width: 120}
-                , {field: 'nickname', title: '昵称', width: 120, sort: true}
-                , {field: 'phone', title: '电话', width: 140}
-                , {field: 'email', title: '邮箱', width: 160}
-                , {templet: '#oper-col', title: '操作', minWidth: 200}
+                , {field: 'id', title: 'ID', width: 60, sort: true, fixed: 'left'}
+                , {field: 'username', title: '用户名', width: 90}
+                , {field: 'nickname', title: '昵称', width: 90, sort: true}
+                , {field: 'phone', title: '电话', width: 90}
+                , {field: 'email', title: '邮箱', width: 90}
+                , {templet: '#oper-col', title: '操作', width: 200}
             ]]
         });
         
@@ -757,5 +731,507 @@
         }
     });
 </script>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        background: #f8fafc !important;
+        min-height: calc(100vh - 60px);
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow-x: hidden;
+    }
+
+    .page-container {
+        max-width: 100%;
+        margin: 0;
+        padding: 16px 20px;
+        overflow: hidden;
+        animation: fadeInUp 0.5s ease-out;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .page-header {
+        margin-bottom: 24px;
+    }
+
+    .page-title {
+        font-size: 28px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .page-title svg {
+        width: 32px;
+        height: 32px;
+        -webkit-text-fill-color: initial;
+    }
+
+    .page-subtitle {
+        color: #6b7280;
+        font-size: 14px;
+        margin-top: 6px;
+        padding-left: 44px;
+    }
+
+    .main-content {
+        display: flex;
+        gap: 20px;
+        height: calc(100vh - 200px);
+        overflow: hidden;
+    }
+
+    .sidebar {
+        flex: 0 0 280px;
+        min-width: 0;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        border: 1px solid rgba(0, 0, 0, 0.04);
+        padding: 20px;
+        overflow-y: auto;
+        animation: fadeInUp 0.5s ease-out 0.1s both;
+    }
+
+    .sidebar-header {
+        font-size: 14px;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #f3f4f6;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .sidebar-header svg {
+        width: 16px;
+        height: 16px;
+        color: #667eea;
+    }
+
+    .content-area {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        animation: fadeInUp 0.5s ease-out 0.2s both;
+    }
+
+    .search-card {
+        background: white;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        border: 1px solid rgba(0, 0, 0, 0.04);
+        margin-bottom: 16px;
+    }
+
+    .search-form {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        justify-content: flex-end;
+    }
+
+    .search-form .form-item:first-child {
+        margin-right: auto;
+    }
+
+    .form-item {
+        width: 200px;
+        flex: none;
+    }
+
+    .layui-input {
+        height: 42px !important;
+        border: 2px solid #e5e7eb !important;
+        border-radius: 8px !important;
+        font-size: 14px !important;
+        padding: 0 14px !important;
+        transition: all 0.3s ease !important;
+    }
+
+    .layui-input:focus {
+        border-color: #667eea !important;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1) !important;
+    }
+
+    .btn {
+        height: 42px;
+        padding: 0 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 13px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        box-shadow: 0 4px 14px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+    }
+
+    .table-card {
+        flex: 1;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        border: 1px solid rgba(0, 0, 0, 0.04);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .layui-table-view {
+        border: none !important;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .layui-table-box {
+        border-radius: 12px;
+        overflow: hidden;
+        flex: 1;
+    }
+
+    .layui-table th {
+        background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%) !important;
+        color: #374151 !important;
+        font-weight: 600 !important;
+        font-size: 13px !important;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 14px 16px !important;
+        border-bottom: 2px solid #e5e7eb !important;
+    }
+
+    .layui-table td {
+        padding: 14px 16px !important;
+        font-size: 14px;
+        color: #4b5563;
+        border-bottom: 1px solid #f3f4f6 !important;
+        transition: all 0.2s ease;
+    }
+
+    .layui-table tr:hover td {
+        background: #f9fafb !important;
+    }
+
+    .layui-table tr:last-child td {
+        border-bottom: none !important;
+    }
+
+    .toolbar-btn {
+        height: 34px;
+        padding: 0 14px;
+        border-radius: 6px;
+        font-weight: 500;
+        font-size: 13px;
+        background: white;
+        color: #4b5563;
+        border: 1px solid #e5e7eb;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-right: 8px;
+    }
+
+    .toolbar-btn:hover {
+        border-color: #667eea;
+        color: #667eea;
+        transform: translateY(-1px);
+    }
+
+    .toolbar-btn svg {
+        width: 14px;
+        height: 14px;
+    }
+
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border: none;
+        text-decoration: none;
+        margin-right: 6px;
+    }
+
+    .action-btn svg {
+        width: 12px;
+        height: 12px;
+    }
+
+    .action-btn-edit {
+        background: rgba(102, 126, 234, 0.1);
+        color: #667eea;
+    }
+
+    .action-btn-edit:hover {
+        background: rgba(102, 126, 234, 0.2);
+    }
+
+    .action-btn-delete {
+        background: rgba(239, 68, 68, 0.1);
+        color: #ef4444;
+    }
+
+    .action-btn-delete:hover {
+        background: rgba(239, 68, 68, 0.2);
+    }
+
+    .action-btn-config {
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+    }
+
+    .action-btn-config:hover {
+        background: rgba(16, 185, 129, 0.2);
+    }
+
+    .layui-laypage {
+        padding: 16px !important;
+    }
+
+    .layui-laypage a,
+    .layui-laypage span {
+        border-radius: 6px !important;
+        margin: 0 4px !important;
+    }
+
+    .layui-laypage .layui-laypage-curr .layui-laypage-em {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+        border-radius: 6px !important;
+    }
+
+    .layui-table-page {
+        border-top: 1px solid #f3f4f6;
+        padding: 12px 16px;
+    }
+
+    .ztree {
+        padding: 0 !important;
+    }
+
+    .ztree li span.button {
+        margin: 0 !important;
+    }
+
+    .ztree li a {
+        height: 36px !important;
+        line-height: 36px !important;
+        padding: 0 8px !important;
+        border-radius: 6px;
+        transition: all 0.2s ease;
+    }
+
+    .ztree li a:hover {
+        background: rgba(102, 126, 234, 0.1) !important;
+    }
+
+    .ztree li a.curSelectedNode {
+        background: rgba(102, 126, 234, 0.15) !important;
+        color: #667eea !important;
+        border: none !important;
+    }
+
+    .ztree li span {
+        font-size: 13px !important;
+    }
+
+    @media (max-width: 1024px) {
+        .main-content {
+            flex-direction: column;
+            height: auto;
+        }
+
+        .sidebar {
+            flex: none;
+            max-height: 200px;
+        }
+
+        .search-form {
+            flex-wrap: wrap;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .page-container {
+            padding: 12px;
+        }
+
+        .page-header {
+            margin-bottom: 16px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            gap: 8px;
+        }
+
+        .page-title svg {
+            width: 26px;
+            height: 26px;
+        }
+
+        .page-subtitle {
+            font-size: 12px;
+            padding-left: 34px;
+        }
+
+        .sidebar {
+            display: none;
+        }
+
+        .sidebar.show {
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 280px;
+            height: 100vh;
+            z-index: 1000;
+            border-radius: 0;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+            max-height: none;
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 999;
+        }
+
+        .sidebar-overlay.show {
+            display: block;
+        }
+
+        .sidebar-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            color: #374151;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-bottom: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-toggle:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .sidebar-toggle svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .search-card {
+            padding: 14px;
+        }
+
+        .search-form {
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .form-item {
+            width: 100%;
+        }
+
+        .search-form .form-item:first-child {
+            margin-right: 0;
+        }
+
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .table-card {
+            border-radius: 12px;
+            overflow-x: auto;
+        }
+
+        .toolbar-btn {
+            padding: 0 10px;
+            font-size: 12px;
+            margin-right: 4px;
+            margin-bottom: 4px;
+        }
+
+        .action-btn {
+            padding: 4px 8px;
+            font-size: 11px;
+            margin-right: 4px;
+            margin-bottom: 4px;
+        }
+    }
+
+    .sidebar-toggle {
+        display: none;
+    }
+
+    .sidebar-overlay {
+        display: none;
+    }
+</style>
 </body>
 </html>
