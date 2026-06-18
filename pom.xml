@@ -12,10 +12,10 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <java.version>17</java.version>
-        <snow.version>2.0.1-SNAPSHOT</snow.version>
-        <snow.util.version>2.0.1-SNAPSHOT</snow.util.version>
-        <snow.common.version>2.0.1-SNAPSHOT</snow.common.version>
-        <snow.console.version>2.0.1-SNAPSHOT</snow.console.version>
+        <snow.version>3.0.1-SNAPSHOT</snow.version>
+        <snow.util.version>3.0.1-SNAPSHOT</snow.util.version>
+        <snow.common.version>3.0.1-SNAPSHOT</snow.common.version>
+        <snow.console.version>3.0.1-SNAPSHOT</snow.console.version>
         <!-- 打包时忽略测试 -->
         <skipTests>true</skipTests>
     </properties>
@@ -24,7 +24,7 @@
 
     <groupId>com.stylesmile</groupId>
     <artifactId>snow</artifactId>
-    <version>${snow.version}</version>
+    <version>3.0.1-SNAPSHOT</version>
     <packaging>pom</packaging>
 
 

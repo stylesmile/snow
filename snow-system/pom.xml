@@ -5,12 +5,12 @@
     <parent>
         <groupId>com.stylesmile</groupId>
         <artifactId>snow</artifactId>
-        <version>${snow.version}</version>
+        <version>3.0.1-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath><!-- lookup parent from repository -->
     </parent>
     <groupId>com.stylesmile</groupId>
     <artifactId>snow-system</artifactId>
-    <version>${snow.system.version}</version>
+    <version>3.0.1-SNAPSHOT</version>
     <name>snow-system</name>
     <description>Demo project for Spring Boot</description>
     <properties>
