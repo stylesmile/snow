@@ -1,6 +1,5 @@
 package com.stylesmile.config;
 
-import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
@@ -13,7 +12,6 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
  * EnableTransactionManagement 开启事务
  */
 @Configuration
-@MapperScan("com.stylesmile.system.dao")
 @EnableCaching
 @EnableTransactionManagement
 public class BootConfigure {

@@ -10,46 +10,38 @@ spring:
     #freemarker默认后缀为.ftl  修改为.html
     suffix: .html
   aop:
-    # Whether subclass-based (CGLIB) proxies are to be created (true) asopposed to standard Java interface-based proxies (false).
-    proxy-target-class: false
+    # 使用 CGLIB 代理，确保无接口的 Controller/Service 上的切面、缓存注解生效
+    proxy-target-class: true
     #Add @EnableAspectJAutoProxy.
     auto: true
-  #springboot 热部署工具
-  devtools:
-    restart:
-      #热部署，修改代码后不重启，默认为true重启
-      enabled: true
 
 #mmybatis-plus   版本2和3用法有差别 此处为3
 mybatis-plus:
   mapper-locations: classpath*:/mapper/*/**Mapper.xml
   #实体扫描，多个package用逗号或者分号分隔
-  typeAliasesPackage: com.example.entity
+  typeAliasesPackage: com.stylesmile.modules.system.entity,com.stylesmile.modules.log.entity
   global-config:
     # 数据库相关配置
     db-config:
       #主键类型  AUTO:"数据库ID自增", INPUT:"用户输入ID",ID_WORKER:"全局唯一ID (数字类型唯一ID)", UUID:"全局唯一ID UUID";
       id-type: AUTO
-      #字段策略 IGNORED:"忽略判断",NOT_NULL:"非 NULL 判断"),NOT_EMPTY:"非空判断"
-      field-strategy: not_empty
+      #字段策略 MP 3.5.x
+      insert-strategy: not_empty
+      update-strategy: not_empty
+      where-strategy: not_empty
       #驼峰下划线转换
-      column-underline: true
-      #数据库大写下划线转换
-      #capital-mode: true
-      #逻辑删除配置
-      logic-delete-value: 0
-      logic-not-delete-value: 1
+      table-underline: true
+      #逻辑删除配置：del_flag = 0 正常，1 已删除
+      logic-delete-field: delFlag
+      logic-delete-value: 1
+      logic-not-delete-value: 0
       db-type: MYSQL
-    #刷新mapper 调试神器
-    refresh: true
   # 原生配置
   configuration:
     map-underscore-to-camel-case: true
     cache-enabled: false
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
 
 ##logging
 #logging:
 #  level: warn
 #beetl
-
