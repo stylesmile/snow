@@ -1,6 +1,6 @@
 package com.stylesmile.modules.system.entity;
 
-import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * @author chenye
@@ -15,15 +15,15 @@ public class SysUserRole implements java.io.Serializable {
     /**
      * 用户id
      */
-    @NotEmpty(message = "用户id不能为空")
+    @NotNull(message = "用户id不能为空")
     private Integer userId;
     /**
-     * 用户id
+     * 角色id
      */
-    @NotEmpty(message = "用户id不能为空")
+    @NotNull(message = "角色id不能为空")
     private Integer roleId;
 
-    public SysUserRole(@NotEmpty(message = "用户id不能为空") Integer userId, @NotEmpty(message = "用户id不能为空") Integer roleId) {
+    public SysUserRole(@NotNull(message = "用户id不能为空") Integer userId, @NotNull(message = "角色id不能为空") Integer roleId) {
         this.userId = userId;
         this.roleId = roleId;
     }

@@ -1,13 +1,13 @@
 package com.stylesmile.modules.system.vo.query;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.stylesmile.modules.system.entity.SysUser;
+import com.stylesmile.modules.system.entity.SysRole;
 
 /**
  * @author chenye
  * @date 2018/12/10
  */
-public class SysRoleQuery extends Page<SysUser> {
+public class SysRoleQuery extends Page<SysRole> {
 
     private int id;
     private String name;

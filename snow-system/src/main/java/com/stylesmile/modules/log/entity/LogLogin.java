@@ -1,7 +1,9 @@
 package com.stylesmile.modules.log.entity;
 
 
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import java.util.Date;
 
 /**
@@ -21,7 +23,7 @@ public class LogLogin {
     /**
      * 登陆用户名
      */
-    @NotEmpty(message = "用户id不能为空")
+    @NotNull(message = "用户id不能为空")
     private Integer userId;
     /**
      * 昵称
@@ -38,9 +40,8 @@ public class LogLogin {
      * 0失败
      * 1成功
      */
-    @NotEmpty(message = "状态不能为空")
+    @Min(value = 0, message = "状态不能小于0")
     private int status;
-    ;
     /**
      * 秘密啊
      */

@@ -24,7 +24,15 @@ public class SysDepart {
     /**
      * 排序
      */
-    private String sort;
+    private Integer sort;
+    /**
+     * 部门级别
+     */
+    private Integer level;
+    /**
+     * 删除标记：0 正常，1 已删除
+     */
+    private Integer delFlag;
 
     public Integer getId() {
         return id;
@@ -58,15 +66,31 @@ public class SysDepart {
         this.code = code;
     }
 
-    public String getSort() {
+    public Integer getSort() {
         return sort;
     }
 
-    public void setSort(String sort) {
+    public void setSort(Integer sort) {
         this.sort = sort;
     }
 
-    public SysDepart(Integer id, Integer parentId, String name, String code, String sort) {
+    public Integer getLevel() {
+        return level;
+    }
+
+    public void setLevel(Integer level) {
+        this.level = level;
+    }
+
+    public Integer getDelFlag() {
+        return delFlag;
+    }
+
+    public void setDelFlag(Integer delFlag) {
+        this.delFlag = delFlag;
+    }
+
+    public SysDepart(Integer id, Integer parentId, String name, String code, Integer sort) {
         this.id = id;
         this.parentId = parentId;
         this.name = name;
