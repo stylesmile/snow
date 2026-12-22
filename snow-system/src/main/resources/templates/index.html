@@ -536,9 +536,8 @@
             </li>
             <li class="layui-nav-item">
                 <a href="javascript:;">
-<!--                    <img src="" class="layui-nav-img">-->
-                    <image src="/common/img/avatar.png" width="100" height="100" class="layui-nav-img">
-                    ${user.nickname}
+                    <img src="/common/img/avatar.png" class="layui-nav-img" alt="头像">
+                    ${(user.nickname)!(user.username)!'管理员'}
                 </a>
                 <dl class="layui-nav-child animate-fadeIn">
                     <dd><a href="javascript:;"><i class="layui-icon layui-icon-user"></i>基本资料</a></dd>
@@ -568,24 +567,28 @@
             </div>
             
             <ul class="layui-nav layui-nav-tree" lay-filter="test">
+                <#if menuList??>
                 <#list menuList as menu>
                 <li class="layui-nav-item animate-slideIn">
                     <a href="javascript:;">
                         <i class="layui-icon layui-icon-list"></i>
-                        <span>${menu.name}</span>
+                        <span>${(menu.name)!''}</span>
                     </a>
                     <dl class="layui-nav-child">
+                        <#if menu.children??>
                         <#list menu.children as child>
-                        <dd url="${child.url}">
+                        <dd url="${(child.url)!''}">
                             <a href="javascript:;">
                                 <i class="layui-icon layui-icon-circle-dot"></i>
-                                ${child.name}
+                                ${(child.name)!''}
                             </a>
                         </dd>
                         </#list>
+                        </#if>
                     </dl>
                 </li>
                 </#list>
+                </#if>
             </ul>
             
 <!--            <div style="position: absolute; bottom: 20px; left: 20px; right: 20px;">-->
