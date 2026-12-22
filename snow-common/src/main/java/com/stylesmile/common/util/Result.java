@@ -83,7 +83,7 @@ public class Result<T> {
 //    }
 
     public static <T> Result<T> bool(Boolean b) {
-        if (b) {
+        if (Boolean.TRUE.equals(b)) {
             return Result.success();
         } else {
             return Result.fail();

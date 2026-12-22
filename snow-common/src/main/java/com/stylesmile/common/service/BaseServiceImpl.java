@@ -25,7 +25,9 @@ public class BaseServiceImpl<M extends BaseMapper<T>, T> extends ServiceImpl<M, 
      */
     @Override
     public Object getCurrentUser() {
-        return this.getRequest().getSession().getAttribute(SessionConstant.LOGIN_USER);
+        HttpServletRequest request = this.getRequest();
+        return request == null ? null : request.getSession(false) == null
+                ? null : request.getSession(false).getAttribute(SessionConstant.LOGIN_USER);
     }
 
     /**
@@ -36,7 +38,8 @@ public class BaseServiceImpl<M extends BaseMapper<T>, T> extends ServiceImpl<M, 
      */
     @Override
     public HttpServletRequest getRequest() {
-        return ((ServletRequestAttributes) (RequestContextHolder.currentRequestAttributes())).getRequest();
+        Object attributes = RequestContextHolder.getRequestAttributes();
+        return attributes instanceof ServletRequestAttributes sra ? sra.getRequest() : null;
     }
 
     /**
@@ -46,6 +49,7 @@ public class BaseServiceImpl<M extends BaseMapper<T>, T> extends ServiceImpl<M, 
      */
     @Override
     public HttpServletResponse getResponse() {
-        return ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getResponse();
+        Object attributes = RequestContextHolder.getRequestAttributes();
+        return attributes instanceof ServletRequestAttributes sra ? sra.getResponse() : null;
     }
 }

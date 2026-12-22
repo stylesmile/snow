@@ -1,7 +1,6 @@
 package com.stylesmile.common.util;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -16,17 +15,16 @@ public class ConvertUtil {
 	 * @return
 	 */
 	public static List<Integer> strToLongList(String str){
-		if(str.length()==0){
-			return Collections.EMPTY_LIST;
+		if(str == null || str.trim().isEmpty()){
+			return new ArrayList<>();
 		}
 		String[] array = str.split(",");
-		List<Integer> rets = new ArrayList(array.length);
-		int i = 0;
+		List<Integer> rets = new ArrayList<>(array.length);
 		for(String id:array){
 			try{
-				rets.add(Integer.parseInt(id));
+				rets.add(Integer.parseInt(id.trim()));
 			}catch(Exception ex){
-				throw new RuntimeException("转化 "+str+ " 到Long数组出错");
+				throw new RuntimeException("转化 " + str + " 到Long数组出错", ex);
 			}
 		}
 		return rets;
