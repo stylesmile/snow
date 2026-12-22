@@ -40,10 +40,10 @@
     layui.use(['form'], function () {
         var form = layui.form;
         var zTreeObj = null;
-        var curentRoleId = "${roleId}";
+        var curentRoleId = "${(roleId)!''}";
         $.get("/menu/list.json", {}, function (data) {
             var setting = {
-                check: {radioType: true, enable: true},
+                check: {enable: true, chkStyle: "checkbox"},
                 data: { simpleData: { enable: true, idKey: "id", pIdKey: "parentId", rootPId: 0 } }
             };
             zTreeObj = $.fn.zTree.init($("#menuTree"), setting, data.data);
