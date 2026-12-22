@@ -5,6 +5,7 @@ import com.stylesmile.common.constant.CacheConstant;
 import com.stylesmile.common.constant.SessionConstant;
 import com.stylesmile.common.service.BaseServiceImpl;
 import com.stylesmile.common.util.Result;
+import com.stylesmile.common.util.PasswordUtil;
 import com.stylesmile.modules.system.entity.SysUser;
 import com.stylesmile.modules.system.mapper.SysUserMapper;
 import com.stylesmile.modules.system.service.SysUserService;
@@ -58,8 +59,12 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
         if (null == user) {
             return Result.failMessage("用户不存在");
         }
-        // 与数据库种子数据保持一致，密码以明文保存；不要将密码放入 session
-        if (user.getPassword() != null && user.getPassword().equals(loginVo.getPassword())) {
+        if (PasswordUtil.matches(loginVo.getPassword(), user.getPassword())) {
+            if (!PasswordUtil.isHashed(user.getPassword())) {
+                // 历史明文密码登录成功后自动升级为 BCrypt 哈希
+                user.setPassword(PasswordUtil.encode(loginVo.getPassword()));
+                baseMapper.updateById(user);
+            }
             SysUser sessionUser = new SysUser();
             org.springframework.beans.BeanUtils.copyProperties(user, sessionUser);
             sessionUser.setPassword(null);
@@ -131,6 +136,11 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
     @Override
     public Integer existsMenuUrl(String url) {
         return baseMapper.existsMenuUrl(url);
+    }
+
+    @Override
+    public SysUser getSysUserByName(String username) {
+        return baseMapper.getSysUserByName(username);
     }
 
     @CacheEvict(value = CacheConstant.userCache.USER_LIST_CACHE, allEntries = true)

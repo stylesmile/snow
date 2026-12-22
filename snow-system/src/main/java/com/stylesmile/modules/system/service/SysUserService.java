@@ -77,6 +77,14 @@ public interface SysUserService extends BaseService<SysUser> {
     Integer existsMenuUrl(String url);
 
     /**
+     * 按用户名查询用户
+     *
+     * @param username 用户名
+     * @return SysUser
+     */
+    SysUser getSysUserByName(String username);
+
+    /**
      * 清除部门缓存
      */
     void clearUserListCache();

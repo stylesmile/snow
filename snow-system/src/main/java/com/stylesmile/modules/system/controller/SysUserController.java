@@ -5,6 +5,7 @@ import com.stylesmile.modules.system.entity.SysUser;
 import com.stylesmile.modules.system.vo.query.SysUserQuery;
 import com.stylesmile.modules.system.service.SysUserService;
 import com.stylesmile.common.util.Result;
+import com.stylesmile.common.util.PasswordUtil;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -62,7 +63,18 @@ public class SysUserController {
     @PostMapping(BASE_URL_PATH + "/add.json")
     @ResponseBody
     public Result add(SysUser user) {
-        return Result.bool(sysUserService.saveOrUpdate(user));
+        if (user == null || user.getUsername() == null || user.getUsername().trim().isEmpty()) {
+            return Result.failMessage("用户名不能为空");
+        }
+        if (user.getPassword() == null || user.getPassword().trim().isEmpty()) {
+            return Result.failMessage("密码不能为空");
+        }
+        if (sysUserService.getSysUserByName(user.getUsername()) != null) {
+            return Result.failMessage("用户名已存在");
+        }
+        user.setId(null);
+        user.setPassword(PasswordUtil.encode(user.getPassword()));
+        return Result.bool(sysUserService.save(user));
     }
 
     /**
