@@ -76,7 +76,7 @@ public class SysUserRoleController {
      */
     @PostMapping(BASE_URL_PATH + "/deleteRole.json")
     @ResponseBody
-    public Result deleteRole(Integer id, Integer userId) {
+    public Result deleteRole(String id, Integer userId) {
         return Result.bool(sysUserRoleService.deleteRole(id, userId));
     }
 

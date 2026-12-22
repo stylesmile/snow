@@ -31,7 +31,7 @@ public interface SysUserRoleService extends BaseService<SysUserRole> {
      * @param id 主键
      * @return Boolean
      */
-    Boolean deleteRole(Integer id, Integer userId);
+    Boolean deleteRole(String id, Integer userId);
 
     /**
      * 通过用户id 查询该用户拥有的角色

@@ -59,14 +59,18 @@ public class SysUserRoleServiceImpl extends BaseServiceImpl<SysUserRoleMapper, S
     }
 
     @Override
-    public Boolean deleteRole(Integer id, Integer userId) {
+    public Boolean deleteRole(String id, Integer userId) {
         if (userId != null) {
-            // 页面传入的是 role_id，按 (user_id, role_id) 删除关联记录
+            // 页面传入的是 role_id（可逗号分隔批量），按 (user_id, role_id) 删除关联记录
+            List<Integer> roleIds = ConvertUtil.strToLongList(id);
+            if (roleIds.isEmpty()) {
+                return false;
+            }
             return sysUserRoleMapper.delete(new LambdaQueryWrapper<SysUserRole>()
                     .eq(SysUserRole::getUserId, userId)
-                    .eq(SysUserRole::getRoleId, id)) > 0;
+                    .in(SysUserRole::getRoleId, roleIds)) > 0;
         }
-        return sysUserRoleMapper.deleteById(id) > 0;
+        return sysUserRoleMapper.deleteById(Integer.valueOf(id)) > 0;
     }
 
     /**
