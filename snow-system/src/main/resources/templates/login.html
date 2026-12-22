@@ -413,7 +413,7 @@
                                 <path d="M12 12C14.4853 12 16.5 9.98528 16.5 7.5C16.5 5.01472 14.4853 3 12 3C9.51472 3 7.5 5.01472 7.5 7.5C7.5 9.98528 9.51472 12 12 12Z" stroke="currentColor" stroke-width="1.8"/>
                             </svg>
                         </span>
-                        <input type="text" id="username" name="username" value="admin" lay-verify="required"
+                        <input type="text" id="username" name="username" lay-verify="required"
                                autocomplete="username" class="layui-input" placeholder="请输入用户名">
                     </div>
                 </div>
@@ -427,14 +427,14 @@
                                 <path d="M12 15V17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
                             </svg>
                         </span>
-                        <input type="password" id="password" name="password" value="123456" lay-verify="required"
+                        <input type="password" id="password" name="password" lay-verify="required"
                                autocomplete="current-password" class="layui-input" placeholder="请输入密码">
                     </div>
                 </div>
                 <div class="layui-form-item">
                     <div class="form-actions">
-                        <button class="layui-btn login-btn" lay-submit lay-filter="*" id="login_button">登录</button>
-                        <button type="reset" class="layui-btn layui-btn-primary">重置</button>
+                        <button type="button" class="layui-btn login-btn" id="login_button">登录</button>
+                        <button type="button" class="layui-btn layui-btn-primary" id="reset_button">重置</button>
                     </div>
                 </div>
             </div>
@@ -458,6 +458,10 @@
         $("#login_button").bind("click", function () {
             login();
         })
+        $("#reset_button").bind("click", function () {
+            $("#username, #password").val("");
+            $("#username").focus();
+        });
         //绑定 回车键（enter）
         document.onkeyup = function(e){
             if(e.keyCode==13){
