@@ -27,6 +27,12 @@ import jakarta.servlet.http.HttpSession;
 @Service("sysUserService")
 public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> implements SysUserService {
 
+    @Override
+    @CacheEvict(value = {CacheConstant.userCache.USER_LIST_CACHE, CacheConstant.userCache.USER_CACHE}, allEntries = true)
+    public boolean save(SysUser entity) {
+        return super.save(entity);
+    }
+
     /**
      * 获取session中的用户
      *
