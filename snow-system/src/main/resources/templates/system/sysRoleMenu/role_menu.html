@@ -53,16 +53,15 @@
         //根据角色加载子菜单
         function loadMenuByRole(roleId) {
             queryMenuByRole(roleId, function (menuIds) {
-                var node2 = zTreeObj.getNodesByParam("id", 1);
+                if (!menuIds || !zTreeObj) {
+                    return;
+                }
                 for (var i = 0; i < menuIds.length; i++) {
-                    var node = zTreeObj.getNodesByParam("id", menuIds[i]);
-
-                    //如果有子菜单，不选中该菜单
-                    if (node[0].children) {
+                    var nodes = zTreeObj.getNodesByParam("id", menuIds[i]);
+                    if (!nodes || !nodes.length || nodes[0].children) {
                         continue;
                     }
-
-                    zTreeObj.checkNode(node[0], true, true);
+                    zTreeObj.checkNode(nodes[0], true, true);
                 }
             });
         }
@@ -74,7 +73,10 @@
         }
         //保存
         $("#save_button").click(function () {
-            debugger;
+            if (!zTreeObj) {
+                Common.error("菜单树尚未加载完成");
+                return;
+            }
             //获取已选择的树节点
             var nodes = zTreeObj.getCheckedNodes(true);
             //获取已选择的树节点 id
