@@ -2,25 +2,18 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
 <mapper namespace="com.stylesmile.modules.system.mapper.SysDepartMapper">
     <resultMap id="depart_result" type="com.stylesmile.modules.system.entity.SysDepart"/>
-    <parameterMap id="depart_parameter" type="com.stylesmile.modules.system.entity.SysDepart"/>
     <select id="getDepartList" resultMap="depart_result">
         SELECT * FROM sys_depart
         where del_flag = 0
-        <if test="parentId!=null and parentId !=''">and parentId=#{parentId},</if>
-        <if test="name!=null and name !=''">and name=#{name},</if>
-        <if test="code!=null and code !=''">and code=#{code},</if>
-        <if test="parentCode!=null and parentCode !=''">and parentCode=#{parentCode},</if>
-        <if test="sort!=null and sort !=''">and sort=#{sort}</if>
         order by sort desc
     </select>
-    <update id="updateDepart" parameterMap="depart_parameter">
+    <update id="updateDepart" parameterType="com.stylesmile.modules.system.entity.SysDepart">
         UPDATE sys_depart
         <set>
-            <if test="parentId!=null and parentId !=''">parentId=#{parentId},</if>
+            <if test="parentId!=null">parent_id=#{parentId},</if>
             <if test="name!=null and name !=''">name=#{name},</if>
             <if test="code!=null and code !=''">code=#{code},</if>
-            <if test="parentCode!=null and parentCode !=''">parentCode=#{parentCode},</if>
-            <if test="sort!=null and sort !=''">sort=#{sort}</if>
+            <if test="sort!=null">sort=#{sort}</if>
         </set>
         WHERE id=#{id}
     </update>

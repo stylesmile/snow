@@ -6,7 +6,7 @@
     <parameterMap id="sysRoleMenu2" type="com.stylesmile.modules.system.entity.SysRoleMenu"/>
 
     <select id="getRoleMenuList" parameterType="java.lang.Integer" resultType="java.lang.Integer">
-        SELECT id FROM sys_role_menu WHERE role_id =#{roleId}
+        SELECT menu_id FROM sys_role_menu WHERE role_id = #{roleId}
     </select>
 
 </mapper>

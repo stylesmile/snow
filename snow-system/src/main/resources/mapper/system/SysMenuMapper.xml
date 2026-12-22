@@ -2,36 +2,32 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
 <mapper namespace="com.stylesmile.modules.system.mapper.SysMenuMapper">
     <resultMap id="menu_result" type="com.stylesmile.modules.system.entity.SysMenu"/>
-    <parameterMap id="menu_parameter" type="com.stylesmile.modules.system.entity.SysMenu"/>
-    <select id="getMenuList" resultMap="menu_result" parameterMap="menu_parameter">
+    <select id="getMenuList" resultMap="menu_result">
         SELECT * FROM sys_menu
         where del_flag = 0
-        <if test="parentId!=null and parentId !=''">and parentId=#{parentId},</if>
-        <if test="name!=null and name !=''">and name=#{name},</if>
-        <if test="code!=null and code !=''">and code=#{code},</if>
-        <if test="parentCode!=null and parentCode !=''">and parentCode=#{parentCode},</if>
-        <if test="sort!=null and sort !=''">and sort=#{sort}</if>
         order by sort desc
     </select>
-    <select id="getMenuListByUserId" resultMap="menu_result" parameterType="java.lang.Integer">
+    <select id="getMenuListByUserId" resultMap="menu_result">
         SELECT sm.id,sm.name,sm.code,sm.url,sm.parent_id,sm.type FROM sys_menu sm
-        <if test="userId!=null and userId != ''">
+        <if test="userId != null">
             inner join sys_role_menu srm on srm.menu_id = sm.id
-            inner join sys_role sr on sr.id = srm.role_id
+            inner join sys_role sr on sr.id = srm.role_id and sr.del_flag = 0
             inner join sys_user_role sur on sur.role_id = sr.id
-            inner join sys_user su on su.id = sur.user_id
-            where su.del_flag = 0
-            and su.id=#{userId}
+            inner join sys_user su on su.id = sur.user_id and su.del_flag = 0
+            where sm.del_flag = 0 and su.id = #{userId}
         </if>
+        <if test="userId == null">
+            where sm.del_flag = 0
+        </if>
+        order by sm.sort desc
     </select>
-    <update id="updateMenu" parameterMap="menu_parameter">
+    <update id="updateMenu" parameterType="com.stylesmile.modules.system.entity.SysMenu">
         UPDATE sys_menu
         <set>
-            <if test="parentId!=null and parentId !=''">parentId=#{parentId},</if>
+            <if test="parentId!=null">parent_id=#{parentId},</if>
             <if test="name!=null and name !=''">name=#{name},</if>
             <if test="code!=null and code !=''">code=#{code},</if>
-            <if test="parentCode!=null and parentCode !=''">parentCode=#{parentCode},</if>
-            <if test="sort!=null and sort !=''">sort=#{sort}</if>
+            <if test="sort!=null">sort=#{sort}</if>
         </set>
         WHERE id=#{id}
     </update>

@@ -6,7 +6,7 @@
 
     <!-- 通过用户名密码查询用户 -->
     <select id="getSysUserByName" resultMap="user">
-        SELECT  * FROM sys_user WHERE  username=#{username} limit 1
+        SELECT * FROM sys_user WHERE username = #{username} AND del_flag = 0 LIMIT 1
     </select>
 
     <!-- 编辑用户 -->
@@ -31,26 +31,35 @@
     <select id="getUserList" resultMap="user">
         SELECT su.id,su.username,su.nickname,su.phone,su.email
         FROM sys_user su
-            left join sys_user_depart sud on su.id = sud.user_id
-            left join sys_depart sd on sd.id = sud.depart_id
+        <if test="departId!=null and departId !=''">
+            inner join sys_user_depart sud on su.id = sud.user_id
+        </if>
         WHERE su.del_flag = 0
-        <if test="username!=null and username !=''">and su.username like"%"#{username}"%"</if>
-        <if test="nickname!=null and nickname !=''">and su.nickname like concat(concat(#{nickname},'%'),'%')</if>
-        <if test="phone!=null and phone !=''">and su.phone like '%${phone}%'</if>
+        <if test="username!=null and username !=''">and su.username like CONCAT('%', #{username}, '%')</if>
+        <if test="nickname!=null and nickname !=''">and su.nickname like CONCAT('%', #{nickname}, '%')</if>
+        <if test="phone!=null and phone !=''">and su.phone like CONCAT('%', #{phone}, '%')</if>
         <if test="email!=null and email !=''">and su.email=#{email}</if>
         <if test="departId!=null and departId !=''">
-            and depart_id=#{departId}
+            and sud.depart_id=#{departId}
+            group by su.id
         </if>
 
     </select>
 
     <!-- 根据url查询用户是否有该url的权限 -->
     <select id="queryPermission" resultType="java.lang.Integer">
-        select count(1) from (select * from sys_menu where url = #{url}) sm
-        left join sys_role_menu srm on srm.menu_id = sm.id
-        left join sys_role sr on  sr.id = srm.role_id
-        left join sys_user_role sur on sur.role_id = sr.id
-        left join sys_user su on su.id =sur.user_id
-        where su.id = #{userId}
+        select count(1) from sys_menu sm
+        inner join sys_role_menu srm on srm.menu_id = sm.id
+        inner join sys_role sr on sr.id = srm.role_id
+        inner join sys_user_role sur on sur.role_id = sr.id
+        inner join sys_user su on su.id = sur.user_id
+        where sm.url = #{url}
+        and sm.del_flag = 0 and sr.del_flag = 0 and su.del_flag = 0
+        and su.id = #{userId}
+    </select>
+
+    <!-- 判断 url 是否配置了菜单权限 -->
+    <select id="existsMenuUrl" resultType="java.lang.Integer">
+        select count(1) from sys_menu where url = #{url} and del_flag = 0
     </select>
 </mapper>
