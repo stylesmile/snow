@@ -3,8 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport"
-          content="width=device-width, role-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
-    <title>layui在线调试</title>
+          content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <title>添加用户角色</title>
     <!--<link rel="stylesheet" href="//res.layui.com/layui/dist/css/layui.css?t=1542630986927" media="all">-->
     <link rel="stylesheet" href="/plugins/layui/css/layui.css" media="all">
     <script src="/plugins/layui/layui.js"></script>
@@ -31,9 +31,9 @@
 
 
 <script>
-    var userId = ${userId}
+    var userId = ${(userId)!0};
     layui.use(['laydate', 'layer', 'table', 'carousel', 'upload', 'form'], function () {
-        table = layui.table //表格
+        var table = layui.table //表格
             , form = layui.form;//表单
         var roletTable = null;
 
@@ -69,8 +69,6 @@
                 , {field: 'name', title: '名称', width: 120, sort: true, totalRow: true}
             ]]
         });
-        //初始化搜索
-        Page.initSearchForm($("#searchButton"), $("#searchForm"), roletTable, form);
         //监听头工具栏事件
         table.on('toolbar(table-bar)', function (obj) {
             var checkStatus = table.checkStatus(obj.config.id)
@@ -78,7 +76,7 @@
             switch (obj.event) {
                 case 'add':
                     if (data.length === 0) {
-                        layer.msg('请选择一行');
+                        Common.layer().msg('请至少选中一行');
                         return;
                     }
                     var ids = Common.concatBatchId(data, "id");
@@ -88,19 +86,21 @@
                         type: 'POST',
                         data: {userId: userId, roleIds: ids},
                         success(data) {
-                            if (data.code == 200) {
-                                layer.msg(data.msg);
+                            if (Common.isSuccess(data)) {
+                                Common.layer().msg(data.msg);
                                 Common.closeFrame();
                                 parent.location.reload();
                             } else {
-                                layer.msg(data.msg);
+                                Common.layer().msg(data.msg);
                             }
+                        },
+                        error: function (rsp) {
+                            Common.error(rsp && rsp.responseJSON && rsp.responseJSON.msg || "请求失败");
                         }
                     });
 
                     break;
             }
-            ;
         });
     });
 </script>
