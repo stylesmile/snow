@@ -500,7 +500,13 @@
         var laydate = layui.laydate;
         var table = layui.table;
         var form = layui.form;
+        var layer = layui.layer;
         var roletTable = null;
+        window.dataReload = function () {
+            if (roletTable) {
+                roletTable.reload();
+            }
+        };
 
         // 重置按钮事件
         $('#resetButton').on('click', function() {
@@ -570,7 +576,7 @@
                     if (data.length === 0) {
                         layer.msg('请选择一行');
                     } else {
-                        Common.deleteData("/role/delete.json", {id: data[0].id}, '/role/index.html');
+                        Common.deleteBatch("/role/delete.json", $.map(data, function (row) { return row.id; }), 'id', window.dataReload);
                     }
                     break;
             }
@@ -587,7 +593,7 @@
                 var url = "/role/edit.html?id=" + data.id;
                 Common.topOpenDlg(url, "角色管理>编辑", '25%', '44%');
             } else if (layEvent === 'del') {
-                Common.deleteData("/role/delete.json", {id: data.id}, '/role/index.html');
+                Common.deleteData("/role/delete.json", {id: data.id});
             } else if (layEvent === 'roleMenu') {
                 var url = "/roleMenu/roleMenu.html?roleId=" + data.id;
                 Common.topOpenDlg(url, "角色管理>权限配置", '400px', '400px');

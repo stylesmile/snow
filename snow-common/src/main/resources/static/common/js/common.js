@@ -65,6 +65,45 @@ var Common = {
             })
         })
     },
+    deleteBatch: function (url, ids, idKey, done) {
+        if (!ids || !ids.length) {
+            Common.info("请选中至少一条记录");
+            return;
+        }
+        Common.openConfirm("确认要删除选中的 " + ids.length + " 条数据?", function () {
+            var index = 0;
+            function deleteNext() {
+                if (index >= ids.length) {
+                    Common.info("删除成功");
+                    if (typeof done === 'function') {
+                        done();
+                    } else {
+                        window.location.reload();
+                    }
+                    return;
+                }
+                var paras = {};
+                paras[idKey || 'id'] = ids[index++];
+                $.ajax({
+                    url: Common.ctxPath + url,
+                    type: "POST",
+                    data: paras,
+                    success: function (rsp) {
+                        if (Common.isSuccess(rsp)) {
+                            deleteNext();
+                        } else {
+                            Common.error(rsp.msg);
+                        }
+                    },
+                    error: function (rsp) {
+                        var msg = rsp && rsp.responseJSON && rsp.responseJSON.msg;
+                        Common.error(msg || "请求失败");
+                    }
+                });
+            }
+            deleteNext();
+        })
+    },
     getOneFromTable: function (layuiTable, tableId) {
         var checkStatus = layuiTable.checkStatus(tableId)
             , data = checkStatus.data;

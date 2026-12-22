@@ -628,10 +628,13 @@
     layui.use(['laydate', 'layer', 'table', 'carousel', 'upload', 'form', 'tree'], function () {
         var laydate = layui.laydate
             , table = layui.table
-            , form = layui.form;
+            , form = layui.form
+            , layer = layui.layer;
         var usertTable = null;
         window.dataReload = function () {
-            Page.initSearchForm($("#searchButton"), $("#searchForm"), usertTable, form);
+            if (usertTable) {
+                usertTable.reload();
+            }
         };
         
         usertTable = table.render({
@@ -691,7 +694,7 @@
                     if (data.length === 0) {
                         layer.msg('请选择一行');
                     } else {
-                        Common.deleteData("/user/delete.json", {id: data[0].id}, '/user/index.html');
+                        Common.deleteBatch("/user/delete.json", $.map(data, function (row) { return row.id; }), 'id', window.dataReload);
                     }
                     break;
             }
@@ -704,7 +707,7 @@
                 var url = "/user/edit.html?id=" + data.id;
                 Common.topOpenDlg(url, "用户管理>编辑", '25%', '42%');
             } else if (layEvent === 'del') {
-                Common.deleteData("/user/delete.json", {id: data.id}, '');
+                Common.deleteData("/user/delete.json", {id: data.id});
             } else if (layEvent === 'userRole') {
                 var url = "/userRole/userRole.html?userId=" + data.id;
                 Common.topOpenDlg(url, "用户管理>用户角色管理", '40%', '60%');
