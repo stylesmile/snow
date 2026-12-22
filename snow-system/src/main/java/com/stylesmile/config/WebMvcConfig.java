@@ -51,7 +51,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
         public boolean preHandle(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse, Object o) throws Exception {
             HttpSession session = httpServletRequest.getSession(false);
             //获取登录的session信息
-            Object user = session.getAttribute(SessionConstant.LOGIN_USER);
+            Object user = session == null ? null : session.getAttribute(SessionConstant.LOGIN_USER);
             if (null == user) {
                 // 未登录：接口请求返回 401，页面请求跳转登录页
                 if (httpServletRequest.getServletPath().endsWith(".json")) {
