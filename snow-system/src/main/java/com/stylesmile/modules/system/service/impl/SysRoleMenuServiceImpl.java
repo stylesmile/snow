@@ -5,7 +5,9 @@ import com.stylesmile.modules.system.entity.SysRoleMenu;
 import com.stylesmile.modules.system.mapper.SysRoleMenuMapper;
 import com.stylesmile.modules.system.service.SysRoleMenuService;
 import com.stylesmile.common.util.ConvertUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -26,8 +28,9 @@ public class SysRoleMenuServiceImpl extends BaseServiceImpl<SysRoleMenuMapper, S
      * @param menuIds 以逗号分隔的菜单id
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public Boolean addRoleMenu(Integer roleId, String menuIds) {
-        List<Integer> all = ConvertUtil.strToLongList(menuIds);
+        List<Integer> all = new ArrayList<>(ConvertUtil.strToLongList(menuIds));
         //待删除
         List<Integer> delIds = new ArrayList<>();
         //待新增的list
@@ -43,8 +46,10 @@ public class SysRoleMenuServiceImpl extends BaseServiceImpl<SysRoleMenuMapper, S
             }
         }
         if (delIds.size() > 0) {
-            //批量删除
-            this.removeByIds(delIds);
+            //按 (role_id, menu_id) 批量删除，而不是按关联表主键删除
+            baseMapper.delete(new LambdaQueryWrapper<SysRoleMenu>()
+                    .eq(SysRoleMenu::getRoleId, roleId)
+                    .in(SysRoleMenu::getMenuId, delIds));
         }
         //待新增
         for (Integer id : all) {

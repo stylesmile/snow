@@ -32,7 +32,6 @@ public class SysUserRoleController {
      * 用户角色管理页面
      */
     @GetMapping(BASE_URL_PATH + "/userRole.html")
-    @ResponseBody
     public ModelAndView userRole(String userId) {
         ModelAndView view = new ModelAndView(BASE_HTML_PATH + "/user_role");
         view.addObject("userId", userId);
@@ -47,6 +46,7 @@ public class SysUserRoleController {
      * @return Result
      */
     @GetMapping(BASE_URL_PATH + "/userRoleList.json")
+    @ResponseBody
     public Result selectRolePage(SysRoleQuery sysRoleQuery) {
         Page<SysRole> page = sysUserRoleService.getUserRoleList(sysRoleQuery);
         return Result.success(page);
@@ -56,7 +56,6 @@ public class SysUserRoleController {
      * 用户角色添加 页面
      */
     @GetMapping(BASE_URL_PATH + "/userRoleAdd.html")
-    @ResponseBody
     public ModelAndView userRoleAdd(Integer userId) {
         ModelAndView view = new ModelAndView(BASE_HTML_PATH + "/user_role_add");
         view.addObject("userId", userId);
@@ -77,8 +76,8 @@ public class SysUserRoleController {
      */
     @PostMapping(BASE_URL_PATH + "/deleteRole.json")
     @ResponseBody
-    public Result deleteRole(Integer id) {
-        return Result.bool(sysUserRoleService.deleteRole(id));
+    public Result deleteRole(Integer id, Integer userId) {
+        return Result.bool(sysUserRoleService.deleteRole(id, userId));
     }
 
 }

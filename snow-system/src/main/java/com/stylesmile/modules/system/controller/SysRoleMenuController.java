@@ -31,7 +31,6 @@ public class SysRoleMenuController {
      * 用户角色管理页面
      */
     @GetMapping(BASE_URL_PATH + "/roleMenu.html")
-    @ResponseBody
     public ModelAndView userRole(Integer roleId) {
         ModelAndView view = new ModelAndView(BASE_HTML_PATH + "/role_menu");
         view.addObject("roleId", roleId);
@@ -54,9 +53,9 @@ public class SysRoleMenuController {
      * 用户角色添加 页面
      */
     @GetMapping(BASE_URL_PATH + "/userRoleAdd.html")
-    @ResponseBody
-    public ModelAndView userRoleAdd() {
-        ModelAndView view = new ModelAndView(BASE_HTML_PATH + "/user_role_add");
+    public ModelAndView userRoleAdd(Integer userId) {
+        ModelAndView view = new ModelAndView("/system/sysUserRole/user_role_add");
+        view.addObject("userId", userId);
         return view;
     }
 

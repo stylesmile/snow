@@ -89,7 +89,7 @@ public class SysMenuController {
     @PostMapping(BASE_URL_PATH + "/edit.json")
     @ResponseBody
     public Result edit(SysMenu sysMenu) {
-        return Result.bool(sysMenuService.updateById(sysMenu));
+        return Result.bool(sysMenuService.updateMenu(sysMenu));
     }
 
     /**

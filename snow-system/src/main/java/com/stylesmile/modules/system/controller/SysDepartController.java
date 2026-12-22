@@ -91,7 +91,7 @@ public class SysDepartController {
     @PostMapping(BASE_URL_PATH + "/edit.json")
     @ResponseBody
     public Result edit(SysDepart sysDepart) {
-        return Result.bool(sysDepartService.updateById(sysDepart));
+        return Result.bool(sysDepartService.updateDepart(sysDepart));
     }
 
     /**

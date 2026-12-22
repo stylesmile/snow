@@ -1,6 +1,7 @@
 package com.stylesmile.modules.system.service.impl;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.stylesmile.common.service.BaseServiceImpl;
 import com.stylesmile.modules.system.entity.SysRole;
 import com.stylesmile.modules.system.entity.SysUserRole;
@@ -10,6 +11,7 @@ import com.stylesmile.modules.system.service.SysUserRoleService;
 import com.stylesmile.common.util.ConvertUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.servlet.http.HttpSession;
 import java.util.ArrayList;
@@ -36,12 +38,18 @@ public class SysUserRoleServiceImpl extends BaseServiceImpl<SysUserRoleMapper, S
      * @return Boolean
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public Boolean addRole(Integer userId, String roleIds, HttpSession session) {
         List<Integer> roleIdss = ConvertUtil.strToLongList(roleIds);
+        List<Integer> existing = sysUserRoleMapper.selectList(new LambdaQueryWrapper<SysUserRole>()
+                        .eq(SysUserRole::getUserId, userId))
+                .stream().map(SysUserRole::getRoleId).toList();
         List<SysUserRole> sysUserRoleList = new ArrayList<>();
         for (Integer roleId : roleIdss) {
-            SysUserRole userRole = new SysUserRole(userId, roleId);
-            sysUserRoleList.add(userRole);
+            if (!existing.contains(roleId)) {
+                sysUserRoleList.add(new SysUserRole(userId, roleId));
+                existing.add(roleId);
+            }
         }
         if (sysUserRoleList.size() == 0) {
             return false;
@@ -51,8 +59,14 @@ public class SysUserRoleServiceImpl extends BaseServiceImpl<SysUserRoleMapper, S
     }
 
     @Override
-    public Boolean deleteRole(Integer id) {
-        return sysUserRoleMapper.deleteById(id) > 0 ? true : false;
+    public Boolean deleteRole(Integer id, Integer userId) {
+        if (userId != null) {
+            // 页面传入的是 role_id，按 (user_id, role_id) 删除关联记录
+            return sysUserRoleMapper.delete(new LambdaQueryWrapper<SysUserRole>()
+                    .eq(SysUserRole::getUserId, userId)
+                    .eq(SysUserRole::getRoleId, id)) > 0;
+        }
+        return sysUserRoleMapper.deleteById(id) > 0;
     }
 
     /**

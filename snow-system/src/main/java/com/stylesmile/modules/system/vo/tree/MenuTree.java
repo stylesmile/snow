@@ -3,7 +3,10 @@ package com.stylesmile.modules.system.vo.tree;
 import com.stylesmile.modules.system.entity.SysMenu;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 
 /**
  * @author StyleSmile
@@ -21,7 +24,7 @@ public class MenuTree {
         //菜单树，根节点id为0
         MenuTree menuTree = new MenuTree(0);
         //构建树节点
-        buildMenuTree(menuTree, sysMenuList);
+        buildMenuTree(menuTree, sysMenuList == null ? new ArrayList<>() : new ArrayList<>(sysMenuList), new HashSet<>());
         return menuTree;
     }
 
@@ -29,16 +32,18 @@ public class MenuTree {
      * 构建树节点
      *
      * @param parent      父节点
-     * @param sysMenuList list数据
+     * @param sysMenuList 可变的待分配菜单列表
+     * @param visited     已分配的菜单 id，防止循环引用
      */
-    private static void buildMenuTree(MenuTree parent, List<SysMenu> sysMenuList) {
+    private static void buildMenuTree(MenuTree parent, List<SysMenu> sysMenuList, Set<Integer> visited) {
         Integer pid = parent.getId();
         //添加到子节点的待删除数据
         List<SysMenu> dels = new ArrayList<>();
         //找到子节点，放进children
         for (SysMenu sysMenu : sysMenuList) {
-            if (pid.intValue() == sysMenu.getParentId().intValue()) {
+            if (Objects.equals(pid, sysMenu.getParentId()) && visited.add(sysMenu.getId())) {
                 MenuTree menuTree = new MenuTree(sysMenu);
+                menuTree.setParent(parent);
                 parent.children.add(menuTree);
                 dels.add(sysMenu);
             }
@@ -48,7 +53,7 @@ public class MenuTree {
         //把子节点的子节点 ，放进子节点
         //递归
         for (MenuTree menuTree : parent.getChildren()) {
-            buildMenuTree(menuTree, sysMenuList);
+            buildMenuTree(menuTree, sysMenuList, visited);
         }
     }
 

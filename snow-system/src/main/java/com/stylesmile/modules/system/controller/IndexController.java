@@ -2,6 +2,7 @@ package com.stylesmile.modules.system.controller;
 
 import com.stylesmile.aop.log.LogLogin;
 import com.stylesmile.common.util.Result;
+import com.stylesmile.modules.system.entity.SysUser;
 import com.stylesmile.modules.system.service.SysMenuService;
 import com.stylesmile.modules.system.service.SysUserService;
 import com.stylesmile.modules.system.vo.LoginVo;
@@ -68,7 +69,7 @@ public class IndexController {
         //注销session
         httpSession.invalidate();
         //跳转登陆页面
-        return new ModelAndView("/login");
+        return new ModelAndView("redirect:/login.html");
     }
 
     /**
@@ -76,12 +77,15 @@ public class IndexController {
      */
     @GetMapping("/index.html")
     public ModelAndView index(HttpServletRequest httpServletRequest) {
+        SysUser user = sysUserService.getSessionUser(httpServletRequest);
+        if (user == null) {
+            return new ModelAndView("redirect:/login.html");
+        }
         ModelAndView view = new ModelAndView("/index");
-
         //通过用户id获取当前用户的菜单
         MenuTree menuTree = sysMenuService.getMenuListByUserId(httpServletRequest);
-        view.addObject("menuList", menuTree.getChildren());
-        view.addObject("user", sysUserService.getSessionUser(httpServletRequest));
+        view.addObject("menuList", menuTree == null ? null : menuTree.getChildren());
+        view.addObject("user", user);
         return view;
     }
 

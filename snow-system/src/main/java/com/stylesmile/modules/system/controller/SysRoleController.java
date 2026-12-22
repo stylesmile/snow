@@ -30,7 +30,6 @@ public class SysRoleController {
      * 角色管理首页
      */
     @GetMapping(BASE_URL_PATH + "/index.html")
-    @ResponseBody
     public ModelAndView index() {
         ModelAndView view = new ModelAndView(BASE_HTML_PATH + "/role");
         return view;
@@ -68,7 +67,7 @@ public class SysRoleController {
     public Result add(SysRole role) {
         //判断编号code是否重复
         Integer count = sysRoleService.checkDuplicate(role.getCode());
-        if (count > 0) {
+        if (count != null && count > 0) {
             return Result.fail("编号重复!");
         }
         return Result.bool(sysRoleService.save(role));
@@ -96,6 +95,16 @@ public class SysRoleController {
     @PostMapping(BASE_URL_PATH + "/edit.json")
     @ResponseBody
     public Result edit(SysRole role) {
+        SysRole old = sysRoleService.getById(role.getId());
+        if (old == null) {
+            return Result.failMessage("角色不存在!");
+        }
+        if (role.getCode() != null && !role.getCode().equals(old.getCode())) {
+            Integer count = sysRoleService.checkDuplicate(role.getCode());
+            if (count != null && count > 0) {
+                return Result.failMessage("编号重复!");
+            }
+        }
         return Result.bool(sysRoleService.updateRole(role));
     }
 
@@ -112,4 +121,3 @@ public class SysRoleController {
     }
 
 }
-

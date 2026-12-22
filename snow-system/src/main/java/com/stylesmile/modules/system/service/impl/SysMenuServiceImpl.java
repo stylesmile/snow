@@ -68,7 +68,9 @@ public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuMapper, SysMenu> 
     public MenuTree getMenuListByUserId(HttpServletRequest httpServletRequest) {
         //获取session中的用户
         SysUser sysUser = sysUserService.getSessionUser(httpServletRequest);
-        Integer userId = sysUser.getUsername() == UserConstant.SUPPER_ADMIN ? sysUser.getId() : null;
+        // 超级管理员可查看全部菜单（userId 传 null），普通用户只查看已授权的菜单
+        Integer userId = sysUser == null || UserConstant.SUPPER_ADMIN.equals(sysUser.getUsername())
+                ? null : sysUser.getId();
         //通过用户id获取菜单list
         List<SysMenu> sysMenuList = baseMapper.getMenuListByUserId(userId);
         //list to tree

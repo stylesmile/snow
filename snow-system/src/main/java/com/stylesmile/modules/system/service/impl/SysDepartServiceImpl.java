@@ -24,15 +24,10 @@ public class SysDepartServiceImpl extends BaseServiceImpl<SysDepartMapper, SysDe
      *
      * @return List<SysDepart>
      */
-    @Cacheable(value = CacheConstant.deptCache.DEPART_LIST_CACHE)
+    @Cacheable(value = CacheConstant.deptCache.DEPART_LIST_CACHE, key = "#source")
     @Override
     public List<SysDepart> getList(String source) {
         List<SysDepart> sysDepartList = baseMapper.getDepartList();
-        if("user_dept".equals(source)){
-            for (SysDepart dept :sysDepartList) {
-
-            }
-        }
         return sysDepartList;
     }
 
@@ -43,11 +38,9 @@ public class SysDepartServiceImpl extends BaseServiceImpl<SysDepartMapper, SysDe
      * @return Boolean
      */
     @Override
+    @CacheEvict(value = {CacheConstant.deptCache.DEPART_LIST_CACHE, CacheConstant.deptCache.DEPART_CACHE}, allEntries = true)
     public Boolean updateDepart(SysDepart sysDepart) {
         boolean b = baseMapper.updateDepart(sysDepart);
-        //清除缓存
-        this.clearDepartListCache();
-        this.clearDept(sysDepart.getId());
         return b;
     }
 
@@ -58,18 +51,16 @@ public class SysDepartServiceImpl extends BaseServiceImpl<SysDepartMapper, SysDe
      * @return Boolean
      */
     @Override
+    @CacheEvict(value = {CacheConstant.deptCache.DEPART_LIST_CACHE, CacheConstant.deptCache.DEPART_CACHE}, allEntries = true)
     public Boolean deleteDepart(int id) {
         Boolean b = baseMapper.deleteDepart(id);
-        //清除缓存
-        this.clearDepartListCache();
-        this.clearDept(id);
         return b;
     }
 
     /**
      * 清除部门缓存
      */
-    @CacheEvict(value = CacheConstant.deptCache.DEPART_LIST_CACHE)
+    @CacheEvict(value = CacheConstant.deptCache.DEPART_LIST_CACHE, allEntries = true)
     @Override
     public void clearDepartListCache() {
     }
