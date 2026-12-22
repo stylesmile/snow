@@ -1,5 +1,10 @@
+// layui 2.x 只导出 layui.layer，不挂全局 layer；补齐别名以兼容旧模板代码
+if (typeof window.layui !== 'undefined' && !window.layer) {
+    window.layer = window.layui.layer;
+}
+
 function openDialog(title, contentOrUrl) {
-    layer.open({
+    Common.layer().open({
         title: title
         , content: contentOrUrl
     });
@@ -8,15 +13,22 @@ function openDialog(title, contentOrUrl) {
 var Common = {
     ctxPath: "",
     version: "",
+    layer: function () {
+        return window.layer || (window.layui && window.layui.layer);
+    },
+    parentLayer: function () {
+        return (parent.layui && parent.layui.layer) || parent.layer || Common.layer();
+    },
+    isSuccess: function (rsp) {
+        return rsp && String(rsp.code) === "200";
+    },
     log: function (info) {
         console.log(info);
     },
     alert: function (info, iconIndex) {
-        parent.layer.msg(info, {
+        Common.parentLayer().msg(info, {
             icon: iconIndex
         });
-
-
     },
     info: function (info) {
         Common.alert(info, 0);
@@ -25,7 +37,7 @@ var Common = {
         Common.alert(info, 1);
     },
     error: function (info) {
-        Common.openConfirm(info)
+        Common.alert(info, 2);
     },
     deleteData: function (url, paras, nextUrl) {
         Common.openConfirm("确认要删除这条数据?", function () {
@@ -34,8 +46,7 @@ var Common = {
                 type: "POST",
                 data: paras,
                 success: function (rsp) {
-                    debugger;
-                    if (rsp.code == 200) {
+                    if (Common.isSuccess(rsp)) {
                         //成功
                         Common.info("删除成功");
                         if(nextUrl){
@@ -48,7 +59,8 @@ var Common = {
                     }
                 },
                 error: function (rsp) {
-                    Common.error(rsp.responseJSON.msg);
+                    var msg = rsp && rsp.responseJSON && rsp.responseJSON.msg;
+                    Common.error(msg || "请求失败");
                 }
             })
         })
@@ -71,34 +83,22 @@ var Common = {
                 type: 'POST',
                 data: $(form).serializeJson(),
                 success(data) {
-                    if (data.code == 200) {
-                        layer.msg(data.msg);
+                    if (Common.isSuccess(data)) {
+                        Common.layer().msg(data.msg);
                         Common.closeFrame();
                         parent.location.reload();
                     } else {
-                        layer.msg(data.msg);
+                        Common.layer().msg(data.msg);
                     }
+                },
+                error: function (rsp) {
+                    Common.error(rsp && rsp.responseJSON && rsp.responseJSON.msg || "请求失败");
                 }
             })
         });
     },
     updateData: function (url, form, btn) {
-        $(btn).click(function () {
-            $.ajax({
-                url: url,
-                type: 'POST',
-                data: $(form).serializeJson(),
-                success(data) {
-                    if (data.code == 200) {
-                        layer.msg(data.msg);
-                        Common.closeFrame();
-                        parent.location.reload();
-                    } else {
-                        layer.msg(data.msg);
-                    }
-                }
-            })
-        });
+        Common.addOrUpdateData(url, form, btn);
     },
     getMoreDataFromTable: function (layuiTable, tableId) {
         var checkStatus = layuiTable.checkStatus(tableId)
@@ -112,13 +112,13 @@ var Common = {
 
     ,
     openDlg: function (url, title) {
-        var index = layer.open({
+        var index = Common.layer().open({
             type: 2,
             content: Common.ctxPath + url,
             title: title,
             maxmin: false
         });
-        layer.full(index);
+        Common.layer().full(index);
     }
     ,
     topOpenDlg: function (url, title, width, height) {
@@ -128,36 +128,35 @@ var Common = {
         if (!height) {
             height = '100%';
         }
-        var index = layer.open({
+        var index = Common.layer().open({
             type: 2,
             content: Common.ctxPath + url,
             title: title,
             area: [width, height],
             maxmin: false
         });
-        //layer.full(index);
     }
     ,
     openConfirm: function (content, callback, callBackNo) {
-        var index = layer.confirm(content, {
+        var index = Common.layer().confirm(content, {
             btn: ['确认', '取消'] //按钮
         }, function () {
             if (callback != null) {
                 callback();
             }
-            layer.close(index);
+            Common.layer().close(index);
         }, function () {
             if (callBackNo != null) {
                 callBackNo()
             }
-            layer.close(index);
+            Common.layer().close(index);
         });
 
     }
     ,
     openPrompt: function (title, defaultValue, callback) {
-        layer.prompt({title: title, formType: 0, value: defaultValue}, function (value, index, elem) {
-            layer.close(index);
+        Common.layer().prompt({title: title, formType: 0, value: defaultValue}, function (value, index, elem) {
+            Common.layer().close(index);
             callback(value);
         });
     },
@@ -183,45 +182,46 @@ var Common = {
                 var sessionstatus = XMLHttpRequest.getResponseHeader("sessionstatus");
                 if (sessionstatus == "timeout") {
                     //如果超时就处理 ，指定要跳转的页面
-                    window.location = Common.ctxPath + "/global/sessionError";
+                    window.location = Common.ctxPath + "/login.html";
                 }
             }
         });
     }
     ,
     initValidator: function (formId, fields) {
-        $('#' + formId).bootstrapValidator({
-            feedbackIcons: {
-                valid: 'glyphicon glyphicon-ok',
-                invalid: 'glyphicon glyphicon-remove',
-                validating: 'glyphicon glyphicon-refresh'
-            },
-            fields: fields,
-            live: 'enabled',
-            message: '该字段不能为空'
-        });
+        // 项目未引入 bootstrapValidator，仅保留兼容入口避免脚本报错
+        if ($.fn.bootstrapValidator) {
+            $('#' + formId).bootstrapValidator({
+                feedbackIcons: {
+                    valid: 'glyphicon glyphicon-ok',
+                    invalid: 'glyphicon glyphicon-remove',
+                    validating: 'glyphicon glyphicon-refresh'
+                },
+                fields: fields,
+                live: 'enabled',
+                message: '该字段不能为空'
+            });
+        }
     }
     ,
     getDate: function (date, pattern) {
         if (date == null || date == '') {
             return "";
         } else {
-            if (pattern) {
-                return new Date(date).format(pattern);
-            } else {
-                return date.substring(0, 10);
+            var d = new Date(date);
+            if (isNaN(d.getTime())) {
+                return String(date).substring(0, 10);
             }
-
+            var pad = function (n) { return n < 10 ? '0' + n : '' + n; };
+            var formatted = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
+                + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+            return pattern ? formatted.substring(0, Math.min(pattern.length, formatted.length)) : formatted.substring(0, 10);
         }
     }
     ,
     closeFrame: function () {
-        var index = parent.layer.getFrameIndex(window.name); // 先得到当前iframe层的索引
-        parent.layer.close(index); // 再执行关闭
-    }
-    ,
-    dataReload: function () {
-        parent.window.dataReload();
+        var index = Common.parentLayer().getFrameIndex(window.name); // 先得到当前iframe层的索引
+        Common.parentLayer().close(index); // 再执行关闭
     }
     ,
     post: function (url, paras, next) {
@@ -230,7 +230,7 @@ var Common = {
             type: "POST",
             data: paras,
             success: function (rsp) {
-                if (rsp.code != 0) {
+                if (!Common.isSuccess(rsp)) {
                     Common.error(rsp.msg);
 
                 } else {
@@ -243,11 +243,15 @@ var Common = {
                 }
             },
             error: function (rsp) {
-                Common.error(rsp.msg);
+                Common.error(rsp && rsp.responseJSON && rsp.responseJSON.msg || "请求失败");
             }
         })
     },
     dataReload: function () {
-        parent.window.location.reload(); //刷新
-    },
+        if (parent.window.dataReload) {
+            parent.window.dataReload();
+        } else {
+            parent.window.location.reload(); //刷新
+        }
+    }
 }
