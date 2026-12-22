@@ -17,7 +17,7 @@ var Page = {
             tableIns.reload({
                 where : data
                 ,page: {
-                    current: page
+                    curr: page
                 }
             });
         } else {
