@@ -57,7 +57,7 @@
             , renderTable = null
             , form = layui.form;//表单
         window.dataReload = function () {
-            Page.initSearchForm($("#btn-refresh"), null, renderTable, form)
+            renderTable();
         };
         // 渲染表格
         renderTable = function () {
@@ -104,10 +104,10 @@
             var layEvent = obj.event;
             if (layEvent === 'add') {
                 var url = "/depart/add.html?parentId=" + data.id;
-                Common.topOpenDlg(url, "菜单管理>新增", '800px', '700px');
+                Common.topOpenDlg(url, "部门管理>新增", '800px', '700px');
             } else if (layEvent === 'edit') {
                 var url = "/depart/edit.html?id=" + data.id;
-                Common.topOpenDlg(url, "菜单管理>编辑", '460px', '400px');
+                Common.topOpenDlg(url, "部门管理>编辑", '460px', '400px');
             } else if (layEvent === 'del') {
                 Common.deleteData("/depart/delete.json", {id: data.id}, '/depart/index.html');
             }
