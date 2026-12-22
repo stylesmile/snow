@@ -1,6 +1,7 @@
 package com.stylesmile.config;
 
 import com.stylesmile.common.constant.SessionConstant;
+import com.stylesmile.common.constant.UserConstant;
 import com.stylesmile.modules.system.entity.SysUser;
 import com.stylesmile.modules.system.service.SysUserService;
 import org.springframework.context.annotation.Configuration;
@@ -38,7 +39,8 @@ public class WebMvcConfig implements WebMvcConfigurer {
                 //注册方法
                 .excludePathPatterns("/register.json")
                 //静态资源
-                .excludePathPatterns("/common/**").excludePathPatterns("/js/**").excludePathPatterns("/css/**").excludePathPatterns("/plugins/**");
+                .excludePathPatterns("/common/**").excludePathPatterns("/js/**").excludePathPatterns("/css/**")
+                .excludePathPatterns("/plugins/**").excludePathPatterns("/favicon.ico").excludePathPatterns("/webjars/**");
     }
 
     class MyInterceptor implements HandlerInterceptor {
@@ -47,24 +49,43 @@ public class WebMvcConfig implements WebMvcConfigurer {
          */
         @Override
         public boolean preHandle(HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse, Object o) throws Exception {
-            HttpSession session = httpServletRequest.getSession();
+            HttpSession session = httpServletRequest.getSession(false);
             //获取登录的session信息
             Object user = session.getAttribute(SessionConstant.LOGIN_USER);
             if (null == user) {
-                //未登录自动跳转界面
-                httpServletResponse.sendRedirect(httpServletRequest.getContextPath() + "/login.html");
-                return false;
-            } else {
-                //有用户session,已登陆
-                // 当前请求的url
-                String url = httpServletRequest.getServletPath();
-                // 用户是否有权限 count>0为有权限
-                Integer count = sysUserService.queryPermission(url, ((SysUser) user).getId());
-                if (count > 0) {
-                    return true;
+                // 未登录：接口请求返回 401，页面请求跳转登录页
+                if (httpServletRequest.getServletPath().endsWith(".json")) {
+                    httpServletResponse.sendError(HttpServletResponse.SC_UNAUTHORIZED, "未登录");
+                } else {
+                    httpServletResponse.sendRedirect(httpServletRequest.getContextPath() + "/login.html");
                 }
-                return  true;
+                return false;
             }
+
+            if (!(user instanceof SysUser sysUser)) {
+                httpServletResponse.sendError(HttpServletResponse.SC_UNAUTHORIZED, "登录信息无效");
+                return false;
+            }
+
+            // 超级管理员拥有全部权限
+            if (UserConstant.SUPPER_ADMIN.equals(sysUser.getUsername())) {
+                return true;
+            }
+
+            // 当前请求的url
+            String url = httpServletRequest.getServletPath();
+            // 用户是否有权限 count>0为有权限
+            Integer count = sysUserService.queryPermission(url, sysUser.getId());
+            if (count != null && count > 0) {
+                return true;
+            }
+            // 未在 sys_menu 中登记权限的 URL（如 ajax 接口）只校验登录状态
+            Integer menuCount = sysUserService.existsMenuUrl(url);
+            if (menuCount != null && menuCount > 0) {
+                httpServletResponse.sendError(HttpServletResponse.SC_FORBIDDEN, "无访问权限");
+                return false;
+            }
+            return true;
         }
 
         /**

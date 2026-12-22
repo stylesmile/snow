@@ -1,12 +1,10 @@
 package com.stylesmile.modules.system.service.impl;
 
-import cn.hutool.crypto.SecureUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.stylesmile.common.constant.CacheConstant;
 import com.stylesmile.common.constant.SessionConstant;
 import com.stylesmile.common.service.BaseServiceImpl;
 import com.stylesmile.common.util.Result;
-import com.stylesmile.modules.system.entity.SysDepart;
 import com.stylesmile.modules.system.entity.SysUser;
 import com.stylesmile.modules.system.mapper.SysUserMapper;
 import com.stylesmile.modules.system.service.SysUserService;
@@ -36,15 +34,13 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
      */
     @Override
     public SysUser getSessionUser(HttpServletRequest httpServletRequest) {
-        HttpSession session = httpServletRequest.getSession();
+        HttpSession session = httpServletRequest.getSession(false);
+        if (session == null) {
+            return null;
+        }
         //获取登录的session信息
         Object user = session.getAttribute(SessionConstant.LOGIN_USER);
-        return (SysUser) user;
-    }
-
-    public static void main(String[] args) {
-        String pwd = SecureUtil.md5("admin" + 1);
-        System.out.println(pwd);
+        return user instanceof SysUser sysUser ? sysUser : null;
     }
 
     /**
@@ -55,13 +51,19 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
      */
     @Override
     public Result<String> getSysUserByNameAndPassword(LoginVo loginVo, HttpSession session) {
+        if (loginVo == null || loginVo.getUsername() == null) {
+            return Result.failMessage("用户名或者密码错误");
+        }
         SysUser user = baseMapper.getSysUserByName(loginVo.getUsername());
         if (null == user) {
-            Result.failMessage("用户不存在");
+            return Result.failMessage("用户不存在");
         }
-        String pwd = SecureUtil.md5(loginVo.getPassword() + user.getId());
-        if (user.getPassword().equals(loginVo.getPassword())) {
-            session.setAttribute(SessionConstant.LOGIN_USER, user);
+        // 与数据库种子数据保持一致，密码以明文保存；不要将密码放入 session
+        if (user.getPassword() != null && user.getPassword().equals(loginVo.getPassword())) {
+            SysUser sessionUser = new SysUser();
+            org.springframework.beans.BeanUtils.copyProperties(user, sessionUser);
+            sessionUser.setPassword(null);
+            session.setAttribute(SessionConstant.LOGIN_USER, sessionUser);
             return Result.successMessage("登陆成功");
         }
         //数据库查不到超级管理员 用户，超级管理员用户就读取系统中写死的用户名，密码
@@ -80,7 +82,9 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
      * @param sysUserQuery 条件
      * @return Page
      */
-    @Cacheable(value = CacheConstant.userCache.USER_LIST_CACHE)
+    @Cacheable(value = CacheConstant.userCache.USER_LIST_CACHE,
+            key = "#sysUserQuery.current + ':' + #sysUserQuery.size + ':' + #sysUserQuery.username + ':' "
+                    + "+ #sysUserQuery.nickname + ':' + #sysUserQuery.phone + ':' + #sysUserQuery.email + ':' + #sysUserQuery.departId")
     @Override
     public Page<SysUser> getUserList(SysUserQuery sysUserQuery) {
         return baseMapper.getUserList(sysUserQuery);
@@ -93,10 +97,9 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
      * @return Boolean
      */
     @Override
+    @CacheEvict(value = {CacheConstant.userCache.USER_LIST_CACHE, CacheConstant.userCache.USER_CACHE}, allEntries = true)
     public Boolean updateUser(SysUser user) {
         Boolean bool = baseMapper.updateUser(user);
-        this.clearUserListCache();
-        this.clearUserCache(user.getId());
         return bool;
     }
 
@@ -107,10 +110,9 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
      * @return Boolean
      */
     @Override
+    @CacheEvict(value = {CacheConstant.userCache.USER_LIST_CACHE, CacheConstant.userCache.USER_CACHE}, allEntries = true)
     public Boolean deleteUser(Integer id) {
         Boolean bool = baseMapper.deleteUser(id);
-        this.clearUserListCache();
-        this.clearUserCache(id);
         return bool;
     }
 
@@ -126,16 +128,20 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserMapper, SysUser> 
         return baseMapper.queryPermission(url, userId);
     }
 
+    @Override
+    public Integer existsMenuUrl(String url) {
+        return baseMapper.existsMenuUrl(url);
+    }
 
-    @CacheEvict(value = CacheConstant.userCache.USER_LIST_CACHE, key = "#id")
+    @CacheEvict(value = CacheConstant.userCache.USER_LIST_CACHE, allEntries = true)
     @Override
     public void clearUserListCache() {
     }
 
     @Cacheable(value = CacheConstant.userCache.USER_CACHE, key = "#id")
     @Override
-    public SysDepart getUserByIdCache(Integer id) {
-        return null;
+    public SysUser getUserByIdCache(Integer id) {
+        return baseMapper.selectById(id);
     }
 
     @CacheEvict(value = CacheConstant.userCache.USER_CACHE, key = "#id")

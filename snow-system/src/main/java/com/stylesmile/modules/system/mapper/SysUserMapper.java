@@ -55,4 +55,9 @@ public interface SysUserMapper extends BaseMapper<SysUser> {
      */
     Integer queryPermission(@Param("url") String url, @Param("userId") Integer userId);
 
+    /**
+     * 判断 url 是否在菜单表中登记
+     */
+    Integer existsMenuUrl(@Param("url") String url);
+
 }
