@@ -2,8 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>tree-table</title>
-    <!--<link rel="stylesheet" href="assets/common.css"/>-->
+    <title>菜单管理</title>
     <link rel="stylesheet" href="/plugins/layui/css/layui.css" media="all">
     <script src="/plugins/layui/layui.js"></script>
     <script src="/plugins/layui/layui.all.js"></script>
@@ -55,9 +54,6 @@
             , treetable = layui.treetable
             , renderTable = null
             , form = layui.form;//表单
-        window.dataReload = function () {
-            Page.initSearchForm($("#btn-refresh"), null, renderTable, form)
-        };
         // 渲染表格
         renderTable = function () {
             //layer.load(2);
@@ -94,6 +90,7 @@
             });
         };
         renderTable();
+        window.dataReload = renderTable;
         //张开
         $('#btn-expand').click(function () {
             treetable.expandAll('#table-list');
@@ -117,7 +114,7 @@
                 var url = "/menu/edit.html?id=" + data.id;
                 Common.topOpenDlg(url, "菜单管理>编辑", '460px', '400px');
             } else if (layEvent === 'del') {
-                Common.deleteData("/menu/delete.json", {id: data.id}, '/menu/index.html');
+                Common.deleteData("/menu/delete.json", {id: data.id});
             }
         });
     });
