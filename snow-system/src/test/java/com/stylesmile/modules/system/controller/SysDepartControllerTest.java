@@ -50,7 +50,7 @@ class SysDepartControllerTest {
     void testList() throws Exception {
         // Setup
         // Configure SysDepartService.getList(...).
-        final List<SysDepart> sysDeparts = Arrays.asList(new SysDepart(0, 0, "name", "code", "sort"));
+        final List<SysDepart> sysDeparts = Arrays.asList(new SysDepart(0, 0, "name", "code", 0));
         when(mockSysDepartService.getList("source")).thenReturn(sysDeparts);
 
         // Run the test
@@ -114,7 +114,7 @@ class SysDepartControllerTest {
     void testEdit1() throws Exception {
         // Setup
         // Configure SysDepartService.getById(...).
-        final SysDepart sysDepart = new SysDepart(0, 0, "name", "code", "sort");
+        final SysDepart sysDepart = new SysDepart(0, 0, "name", "code", 0);
         when(mockSysDepartService.getById(0L)).thenReturn(sysDepart);
 
         // Run the test

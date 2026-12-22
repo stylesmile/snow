@@ -125,12 +125,4 @@ class SysUserServiceImplTest {
         // Verify the results
     }
 
-    @Test
-    void testMain() {
-        // Setup
-        // Run the test
-        SysUserServiceImpl.main(new String[]{"args"});
-
-        // Verify the results
-    }
 }

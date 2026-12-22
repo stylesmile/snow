@@ -35,7 +35,7 @@ class SysDepartUserControllerTest {
     void testIndex() throws Exception {
         // Setup
         // Configure SysDepartService.getList(...).
-        final List<SysDepart> sysDeparts = Arrays.asList(new SysDepart(0, 0, "name", "code", "sort"));
+        final List<SysDepart> sysDeparts = Arrays.asList(new SysDepart(0, 0, "name", "code", 0));
         when(mockSysDepartService.getList("")).thenReturn(sysDeparts);
 
         // Run the test

@@ -100,7 +100,7 @@ class SysUserRoleControllerTest2 {
     @Test
     void testDeleteRole() throws Exception {
         // Setup
-        when(mockSysUserRoleService.deleteRole(0)).thenReturn(false);
+        when(mockSysUserRoleService.deleteRole("0", 0)).thenReturn(false);
 
         // Run the test
         final MockHttpServletResponse response = mockMvc.perform(post("/deleteRole.json")
