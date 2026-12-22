@@ -3,9 +3,11 @@ package com.stylesmile.aop.log;
 
 import com.stylesmile.modules.log.service.LogLoginService;
 import com.stylesmile.modules.system.entity.SysUser;
+import com.stylesmile.common.util.Result;
+import com.stylesmile.common.util.ReturnCode;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.Aspect;
-import org.aspectj.lang.annotation.Before;
+import org.aspectj.lang.annotation.AfterReturning;
 import org.aspectj.lang.annotation.Pointcut;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.slf4j.Logger;
@@ -20,6 +22,7 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import java.lang.reflect.Method;
 import java.util.Enumeration;
+import java.util.Locale;
 
 /**
  * 登陆日志AOP
@@ -48,43 +51,38 @@ public class LogLoginAop {
     }
 
     /**
-     * 后置通知，扫描stylesmile包及此包下的所有带有SystemLogAnnotation注解的方法
-     * Created on 2019/2/26
-     *
-     * @param joinPoint 前置参数
+     * 登录方法返回后记录登录日志，避免把登录前的请求当成已登录，也不输出密码等敏感参数。
      */
-    //@After(("execution(public * com.stylesmile.system.controller..*.*(..)) && @annotation(LogLoginAnnotation)"))
-    //@After("execution(public * com.stylesmile.system.controller..*.*(..))")
-    @Before("controllerLog()&& @annotation(LogLogin)")
-    public void doAfterAdvice(JoinPoint joinPoint) {
-        log.info("=========================================用户操作日志-后置通知开始执行......=========================================");
-        ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-        HttpServletRequest request = attributes.getRequest();
-        // 记录下请求内容
-        log.info("URL : " + request.getRequestURL().toString());
-        log.info("HTTP_METHOD : " + request.getMethod());
-        log.info("IP : " + request.getRemoteAddr());
+    @AfterReturning(pointcut = "controllerLog() && @annotation(LogLogin)", returning = "result")
+    public void doAfterAdvice(JoinPoint joinPoint, Object result) {
+        Object attributes = RequestContextHolder.getRequestAttributes();
+        if (!(attributes instanceof ServletRequestAttributes sra)) {
+            return;
+        }
+        HttpServletRequest request = sra.getRequest();
+        String ip = request.getRemoteAddr();
+        log.info("URL : {}, HTTP_METHOD : {}, IP : {}", request.getRequestURL(), request.getMethod(), ip);
         Enumeration<String> enu = request.getParameterNames();
         while (enu.hasMoreElements()) {
-            String name = (String) enu.nextElement();
-            log.info("name:{},value:{}", name, request.getParameter(name));
+            String name = enu.nextElement();
+            log.info("name:{},value:{}", name, isSensitive(name) ? "******" : request.getParameter(name));
         }
         try {
-            //从切面织入点处通过反射机制获取织入点处的方法
-            MethodSignature signature1 = (MethodSignature) joinPoint.getSignature();
-            //获取切入点所在的方法
-            Method method1 = signature1.getMethod();
-            //获取操作
-            LogLogin myLog = method1.getAnnotation(LogLogin.class);
+            MethodSignature signature = (MethodSignature) joinPoint.getSignature();
+            Method method = signature.getMethod();
+            LogLogin myLog = method.getAnnotation(LogLogin.class);
             if (myLog != null) {
-                String value = myLog.value();
-                //保存登陆日志信息入库
-                addSystemLog(value, request.getRemoteAddr());
+                boolean success = result instanceof Result<?> r && ReturnCode.SUCCESS.getCode().equals(r.getCode());
+                addSystemLog(myLog.value(), ip, success, request.getParameter("username"));
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("记录登录日志失败", e);
         }
-        log.info("=========================================用户操作日志-后置通知结束执行......=========================================");
+    }
+
+    private static boolean isSensitive(String name) {
+        String lower = name.toLowerCase(Locale.ROOT);
+        return lower.contains("password") || lower.contains("passwd") || lower.contains("token");
     }
 
     /**
@@ -92,18 +90,19 @@ public class LogLoginAop {
      *
      * @param operationContent 操作内容
      */
-    public void addSystemLog(String operationContent, String ip) {
-        // 获取当前登录人的信息
-        SysUser sysUser = (SysUser) logLoginService.getCurrentUser();
-        if (null != sysUser) {
-            //status = 1 登陆成功
-            com.stylesmile.modules.log.entity.LogLogin logLogin = new com.stylesmile.modules.log.entity.LogLogin(operationContent, sysUser.getId(), sysUser.getUsername(), ip, 1);
-            logLoginService.save(logLogin);
-        } else {
-            //status = 0 登陆未成功
-            //LogLogin logLogin = new LogLogin(operationContent, sysUser.getId(), sysUser.getUsername(), ip, 0);
-            //logLoginService.save(logLogin);
+    public void addSystemLog(String operationContent, String ip, boolean success, String username) {
+        if (logLoginService == null) {
+            return;
         }
+        // 获取当前登录人的信息（登录成功时 session 中已有用户）
+        Object current = logLoginService.getCurrentUser();
+        SysUser sysUser = current instanceof SysUser user ? user : null;
+        Integer userId = sysUser != null ? sysUser.getId() : 0;
+        String loginName = sysUser != null ? sysUser.getUsername() : (username == null ? "" : username);
+        //status: 0 失败 1 成功
+        com.stylesmile.modules.log.entity.LogLogin logLogin = new com.stylesmile.modules.log.entity.LogLogin(
+                operationContent, userId, loginName, ip == null ? "" : ip, success ? 1 : 0);
+        logLoginService.save(logLogin);
     }
 
 }
