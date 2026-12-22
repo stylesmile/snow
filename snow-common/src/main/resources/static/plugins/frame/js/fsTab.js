@@ -48,14 +48,6 @@ layui.define(['element'], function(exports){
     });
     
     
-    element.on('tabDelete('+this.config.tabFilter+')', function(data){
-		var li =$(this).parent();
-		var layId = $(li).attr("lay-id");
-		//删除tab上标记
-		var dl = $("#fsLeftMenu").find("[lay-id='"+layId+"']");
-		$(dl).attr("lay-id","");
-			
-    });
     
 	};
 	
@@ -85,7 +77,7 @@ layui.define(['element'], function(exports){
    */
 	FsTab.prototype.bindDeleteFilter = function(){
 		element.on('tabDelete('+this.config.tabFilter+')', function(data){
-	  	var layId = $(this).parentsUntil().attr("lay-id");
+	  	var layId = $(this).parent().attr("lay-id");
 	  	$('.fsMenu .layui-nav-child>dd[lay-id="'+ layId +'"],.fsMenu>li[lay-id="'+ layId +'"]').removeAttr("lay-id");
 		});
 	}
