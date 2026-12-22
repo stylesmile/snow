@@ -45,13 +45,13 @@ layui.use(['layer','fsTab',"element","form"], function(){
 	function hashChanged(){
 		//获取路由信息
 		var hash = window.location.hash;
-		if(!(hash) && hash.length>1){
+		if(hash && hash.length>1){
 			var menuId = hash.substring(1);
 			//获取layId
 			var dom = $('#fsLeftMenu a[menuId="'+ menuId +'"]').parent();
 			if(dom.length>0){
 				var layId = dom.attr("lay-id");
-				if(layId){
+				if(!layId){
 					layId = $.uuid();
 					dom.attr("lay-id",layId);
 					fsTab.add(dom.find("a").html(),dom.find("a").attr("dataUrl"),layId);
@@ -72,7 +72,7 @@ layui.use(['layer','fsTab',"element","form"], function(){
 
 	//显示菜单
 	function showMenu(dataPid){
-		if(!(dataPid)){
+		if(dataPid){
 			$('#fsLeftMenu>li').hide();
 			$('#fsLeftMenu>li[dataPid="'+ dataPid +'"]').show();
 		}

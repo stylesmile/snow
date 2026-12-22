@@ -1,7 +1,6 @@
 layui.define(['form'], function(exports) {
     var view = {
         init:function(){
-            alert(1);
             this.initButton();
         },
         initButton: function(){
