@@ -4,11 +4,16 @@
      * 获取form表单数据
      */
     $.fn.getFormData = function (isValid) {
+        if (!$.isEmpty) {
+            $.isEmpty = function (value) {
+                return value == null || value === '' || (typeof value === 'string' && value.trim() === '');
+            };
+        }
         var fieldElem = $(this).find('input,select,textarea'); //获取所有表单域
         var data ={};
         layui.each(fieldElem, function(index, item){
             if(!item.name) return;
-            if(/^checkbox|radio$/.test(item.type) && !item.checked) return;
+            if(/^(checkbox|radio)$/.test(item.type) && !item.checked) return;
             var value = item.value;
             if(item.type == "checkbox"){//如果多选
                 if(data[item.name]){
